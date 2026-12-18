@@ -369,7 +369,11 @@ async function api(action, payload = {}, post = false){
     return await res.json();
   }catch(e){ return { ok:false, error:'net' }; }
 }
-const errText = (r) => t('err_' + (r && r.error)) !== 'err_' + (r && r.error) ? t('err_' + r.error) : (r && r.message) || t('err_server');
+const errText = (r) => {
+  const k = r && r.error, m = t('err_' + k);
+  if(k === 'server') return t('err_server') + (r.message ? ' (' + r.message + ')' : '');
+  return m !== 'err_' + k ? m : (r && r.message) || t('err_server');
+};
 
 /* ============================== helpers ============================== */
 function toast(msg){
