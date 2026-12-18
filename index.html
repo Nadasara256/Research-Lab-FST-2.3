@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E8506A">
+<title>Inventori Makmal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pri:#E8506A;--pri-d:#C93A5E;--pri-l:#FDE6E4;--org:#FF8C60;
+  --teal:#1FA189;--teal-l:#DDF4EE;--teal-t:#0F6B58;
+  --gold:#F2B632;--gold-l:#FFF1CC;--gold-t:#855400;
+  --vio:#7C5CD6;--vio-l:#ECE6FB;--vio-t:#4B33A0;
+  --ink:#3A2230;--mute:#85697A;--bg:#FFF8F1;--card:#fff;--soft:#F8EEE4;--line:#F1E3D6;
+  --bad:#C8344F;--bad-l:#FCE3E7;--r:16px;
+}
+[data-theme=dark]{
+  --pri:#FF7A8E;--pri-d:#E8506A;--pri-l:#4A2233;--org:#FF9A70;
+  --teal:#4FD1B3;--teal-l:#173A35;--teal-t:#7FE3CB;
+  --gold:#F6C453;--gold-l:#40321A;--gold-t:#F6C453;
+  --vio:#A890F0;--vio-l:#2E2452;--vio-t:#C8B8FF;
+  --ink:#F6EEF8;--mute:#B5A3C4;--bg:#1B1426;--card:#271C37;--soft:#2F2342;--line:#3A2C50;
+  --bad:#FF8A9A;--bad-l:#4A1E2A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:calc(80px + env(safe-area-inset-bottom));line-height:1.4;
+  background-image:radial-gradient(circle at 12% 0%,rgba(255,140,96,.10),transparent 38%),radial-gradient(circle at 100% 18%,rgba(124,92,214,.08),transparent 34%);
+  background-attachment:fixed}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,var(--org),var(--pri) 62%,#C93A7E);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(201,58,94,.25)}
+header .logo{width:38px;height:38px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header .ttl{flex:1;min-width:0}
+header h1{font-size:.98rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+header small{opacity:.92;font-size:.72rem}
+.hbtn{background:rgba(255,255,255,.22);border:0;color:#fff;border-radius:11px;height:36px;min-width:36px;padding:0 8px;
+  display:flex;align-items:center;gap:4px;font-size:.76rem;font-weight:600;cursor:pointer;font-family:inherit}
+.hbtn svg{width:18px;height:18px}
+main{max-width:760px;margin:0 auto;padding:12px 12px 6px}
+.banner{border-radius:14px;padding:9px 12px;font-size:.82rem;margin-bottom:10px}
+.banner.warn{background:var(--gold-l);color:var(--gold-t)}
+.banner.info{background:var(--vio-l);color:var(--vio-t)}
+.banner.bad{background:var(--bad-l);color:var(--bad)}
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;font:inherit;font-size:.98rem;padding:13px 14px 13px 44px;border:2px solid var(--line);border-radius:16px;
+  background:var(--card);color:var(--ink);outline:none;box-shadow:0 2px 8px rgba(124,92,214,.06)}
+.search input:focus{border-color:var(--pri)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--pri)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{--c:var(--pri);--cl:var(--pri-l);flex:none;border:0;background:var(--cl);color:var(--c);border-radius:999px;font-family:inherit;
+  padding:7px 14px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--c);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.k1{--c:var(--teal);--cl:var(--teal-l)}.k2{--c:var(--vio);--cl:var(--vio-l)}
+.k3{--c:#D98A00;--cl:var(--gold-l)}.k4{--c:#E26A3D;--cl:#FFE7DA}
+[data-theme=dark] .k4{--cl:#4A2A1E}[data-theme=dark] .k3{--c:var(--gold)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:10px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);font-weight:600;padding:9px;border-radius:11px;
+  font-size:.88rem;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.10)}
+.seg button.on[data-kind=chemical],.seg button.on[data-sk=chemical]{color:var(--vio)}
+.seg button.on[data-kind=apparatus],.seg button.on[data-sk=apparatus]{color:var(--teal)}
+.count{font-size:.78rem;color:var(--mute);margin:2px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;margin-bottom:10px;
+  box-shadow:0 3px 12px rgba(120,70,60,.06)}
+.card.app{border-left:6px solid var(--teal)}
+.card.chem{border-left:6px solid var(--vio)}
+.card.req{border-left:6px solid var(--gold)}
+.card h3{margin:0 0 3px;font-size:.95rem;line-height:1.25;font-weight:600}
+.meta{font-size:.78rem;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:600;
+  background:var(--teal-l);color:var(--teal-t)}
+.pill svg{width:13px;height:13px}
+.pill.loc{background:var(--vio-l);color:var(--vio-t)}
+.pill.noloc{background:var(--gold-l);color:var(--gold-t)}
+.pill.own{background:var(--pri-l);color:var(--pri-d)}
+[data-theme=dark] .pill.own{color:var(--pri)}
+.b{border-radius:9px;padding:2px 9px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.b.ada,.b.ok{background:var(--teal-l);color:var(--teal-t)}
+.b.kurang,.b.soon,.b.pending{background:var(--gold-l);color:var(--gold-t)}
+.b.habis,.b.expired,.b.rejected,.b.overdue{background:var(--bad-l);color:var(--bad)}
+.b.out,.b.approved{background:var(--vio-l);color:var(--vio-t)}
+.b.none,.b.returned,.b.cancelled{background:var(--soft);color:var(--mute)}
+.btn{border:0;border-radius:12px;padding:10px 15px;font-size:.88rem;font-weight:600;cursor:pointer;color:#fff;font-family:inherit;
+  background:linear-gradient(120deg,var(--org),var(--pri));box-shadow:0 3px 10px rgba(232,80,106,.28)}
+.btn.sm{padding:6px 12px;font-size:.78rem;border-radius:10px}
+.btn.teal{background:linear-gradient(120deg,#35C2A6,var(--teal));box-shadow:0 3px 10px rgba(31,161,137,.28)}
+.btn.vio{background:linear-gradient(120deg,#9A7BEA,var(--vio));box-shadow:0 3px 10px rgba(124,92,214,.28)}
+.btn.ghost{background:var(--pri-l);color:var(--pri-d);box-shadow:none}
+[data-theme=dark] .btn.ghost{color:var(--pri)}
+.btn.bad{background:var(--bad);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.full{width:100%}
+a.btn{display:inline-block}
+.step{display:inline-flex;align-items:center;background:var(--gold-l);border-radius:12px}
+.step button{border:0;background:transparent;font-size:1.1rem;width:34px;height:32px;color:var(--gold-t);font-weight:700;cursor:pointer}
+.step span{min-width:26px;text-align:center;font-weight:700}
+label{display:block;font-size:.78rem;font-weight:600;margin:10px 0 4px;color:var(--mute)}
+input,select,textarea{font:inherit}
+.f{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);outline:none}
+.f:focus{border-color:var(--pri)}
+textarea.f{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>div{min-width:0}
+input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.tile{--c:var(--pri);--cl:var(--pri-l);background:var(--cl);border:2px solid transparent;border-radius:14px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit}
+.tile b{display:block;font-size:1.4rem;color:var(--c)}
+.tile span{font-size:.74rem;color:var(--mute)}
+.tile.on{border-color:var(--c)}
+.t1{--c:var(--teal);--cl:var(--teal-l)}.t2{--c:var(--vio);--cl:var(--vio-l)}.t3{--c:#D98A00;--cl:var(--gold-l)}.t4{--c:#E26A3D;--cl:#FFE7DA}
+[data-theme=dark] .t4{--cl:#4A2A1E}[data-theme=dark] .t3{--c:var(--gold)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);
+  display:flex;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(120,70,60,.08)}
+nav button{flex:1;border:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;
+  gap:2px;font-size:.68rem;padding:6px 0;border-radius:14px;cursor:pointer;position:relative;font-family:inherit;font-weight:500}
+nav button svg{width:23px;height:23px}
+nav button.on{font-weight:700}
+nav [data-nav=search].on{color:var(--pri);background:var(--pri-l)}
+nav [data-nav=places].on{color:var(--teal);background:var(--teal-l)}
+nav [data-nav=borrow].on{color:#D98A00;background:var(--gold-l)}
+nav [data-nav=admin].on{color:var(--vio);background:var(--vio-l)}
+nav .dot{position:absolute;top:1px;left:calc(50% + 6px);background:var(--pri);color:#fff;border-radius:999px;font-size:.64rem;
+  min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700}
+.acc{--c:var(--pri);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:var(--r);background:var(--card);margin-bottom:8px;overflow:hidden}
+.acc.a1{--c:var(--teal)}.acc.a2{--c:var(--vio)}.acc.a3{--c:var(--gold)}.acc.a4{--c:#E26A3D}
+.acc>button{width:100%;border:0;background:transparent;color:var(--ink);text-align:left;padding:12px 13px;display:flex;
+  justify-content:space-between;align-items:center;font-weight:600;font-size:.92rem;cursor:pointer;font-family:inherit}
+.acc>button svg{color:var(--c)}
+.acc .in{padding:0 13px 10px}
+.acc .it{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:.86rem}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(40,15,35,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px 24px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:22px}}
+.sheet h2{margin:0 0 4px;font-size:1.1rem}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;
+  border-radius:14px;font-size:.86rem;z-index:60;max-width:88vw;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+footer{text-align:center;color:var(--mute);font-size:.7rem;padding:14px 10px 4px}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.big{font-size:1.7rem;font-weight:800;letter-spacing:.5px;background:linear-gradient(120deg,var(--org),var(--pri-d));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp{height:6px}
+h3.sec{margin:14px 2px 8px;font-size:1rem;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="" src="data:image/png;base64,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">
+  <div class="ttl"><h1 id="labname">Inventori Makmal</h1><small id="sub"></small></div>
+  <button class="hbtn" id="btnSound" aria-label="sound"></button>
+  <button class="hbtn" id="btnTheme" aria-label="theme"></button>
+  <button class="hbtn" id="btnLang" aria-label="language"></button>
+</header>
+<main id="view"></main>
+<footer id="credit"></footer>
+<nav id="nav"></nav>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ============================== CONFIG ============================== */
+const CONFIG = {
+  API_URL: "https://script.google.com/macros/s/AKfycbygBQ6hb7W-ZhYnsLl9FXy_XHPhWubKK17IJfP0M3hZByQ7zyxT-i75AhGRCHSbLK1d/exec",          // paste your Apps Script Web App URL (ends with /exec)
+  CREDIT: "Dibina oleh Tengku Sarah · GRA, USIM",
+  DEMO: false                   // true only in demo.html (embedded sample data)
+};
+const DEMO_DATA = null;
+
+/* ============================== i18n ============================== */
+const TX = {
+ bm:{
+  sub:"Inventori & Pinjaman", search:"Cari", places:"Lokasi", borrow:"Pinjam", admin:"Pentadbir",
+  ph:"Cari radas, bahan kimia, lokasi…", apparatus:"Radas", chemicals:"Bahan Kimia", all:"Semua",
+  results:"hasil", more:"Papar lagi", none:"Tiada hasil dijumpai.", where:"Lokasi", noloc:"Lokasi belum direkod",
+  qty:"Kuantiti", now:"Kini", orig:"Asal", free:"boleh dipinjam", ada:"Ada", kurang:"Kurang", habis:"Habis", out:"Dipinjam semua",
+  moved4:"dipindah ke Tingkat 4", add:"Tambah", inCart:"dalam senarai", unknown:"Tiada",
+  chemHidden:"Senarai bahan kimia hanya untuk ahli makmal. Masukkan PIN ahli di tab Pentadbir.",
+  owner:"Pemilik", size:"Saiz", balance:"Baki", bottles:"Botol", expiry:"Luput", expired:"Tamat tempoh", soon:"Hampir luput", okx:"Sah",
+  noexp:"Tiada tarikh luput", formula:"Formula",
+  cartEmpty:"Senarai pinjaman kosong. Cari radas dan tekan “Tambah”.", yourItems:"Barang dipinjam", yourInfo:"Maklumat peminjam",
+  name:"Nama penuh", phone:"No. telefon", email:"Emel (pilihan)", aff:"Status", affStud:"Pelajar USIM", affStaff:"Staf USIM", affOut:"Pihak luar",
+  ref:"Nama penyelia / rujukan di USIM", from:"Tarikh pinjam", to:"Tarikh pulang", purpose:"Tujuan penggunaan",
+  submit:"Hantar permohonan", sending:"Menghantar…", sent:"Permohonan dihantar!", saveId:"Simpan ID ini untuk semak status:",
+  needApproval:"Permohonan perlu diluluskan oleh pentadbir makmal sebelum anda mengambil barang.",
+  checkStatus:"Semak status permohonan", reqId:"ID permohonan (cth. P-0001)", check:"Semak", newReq:"Permohonan baru",
+  remove:"Buang", lend:"Pinjam",
+  err_need_name_phone:"Sila isi nama dan no. telefon yang sah.", err_bad_dates:"Tarikh tidak sah (tidak boleh sebelum hari ini).",
+  err_too_long:"Tempoh pinjaman terlalu lama.", err_need_purpose:"Sila isi tujuan.", err_no_items:"Tiada barang dipilih.",
+  err_not_enough:"Kuantiti tidak mencukupi untuk salah satu barang.", err_item_not_borrowable:"Satu barang tidak boleh dipinjam.",
+  err_too_many_open:"Anda ada 3 permohonan aktif. Tunggu sehingga selesai.", err_not_found:"Tidak dijumpai. Semak ID dan no. telefon.",
+  err_need_id_phone:"Masukkan ID dan no. telefon.", err_admin_only:"Hanya untuk pentadbir.", err_server:"Ralat pelayan. Cuba lagi.",
+  err_net:"Tiada sambungan internet.", err_ref:"Pihak luar perlu nama penyelia / rujukan.",
+  Pending:"Menunggu", Approved:"Diluluskan", Rejected:"Ditolak", Returned:"Dipulangkan", Cancelled:"Dibatalkan", overdue:"Lewat",
+  loginTitle:"Log masuk", loginHelp:"Masukkan PIN. PIN ahli membuka senarai bahan kimia; PIN pentadbir membuka pengurusan penuh.",
+  pin:"PIN", login:"Log masuk", logout:"Log keluar", badPin:"PIN salah.", roleMember:"Ahli makmal", roleAdmin:"Pentadbir",
+  reqs:"Permohonan", stock:"Stok", log:"Log", pendingN:"menunggu", approve:"Luluskan", reject:"Tolak", returned:"Dipulangkan",
+  note:"Nota (pilihan)", period:"Tempoh", contact:"Hubungi", purposeL:"Tujuan", noReq:"Tiada permohonan.",
+  fAll:"Semua", fNoLoc:"Tiada lokasi", fL4:"Di Tingkat 4", fLow:"Kurang / habis", fExpired:"Tamat tempoh", fSoon:"Hampir luput (90 hari)", fNoExp:"Tiada tarikh luput",
+  edit:"Ubah", save:"Simpan", cancel:"Batal", addItem:"Tambah item", saved:"Disimpan", copyReorder:"Salin senarai re-order", copied:"Disalin",
+  category:"Kategori", brand:"Jenama", notes:"Catatan", borrowable:"Boleh dipinjam", yes:"Ya", no:"Tidak", unit:"Unit",
+  qtyNow:"Kuantiti kini (nombor)", qtyOrig:"Kuantiti asal (nombor)", qtyNowT:"Kuantiti kini (cth. 8 units)", qtyOrigT:"Kuantiti asal (cth. 10 units)",
+  loc:"Lokasi", cas:"CAS/Cat No", expiryD:"Tarikh luput (YYYY-MM-DD)", state:"Jirim", tab:"Tab huruf",
+  offline:"Tiada internet — memaparkan data terakhir disimpan.", loadErr:"Tidak dapat memuatkan data.", setup:"Sila tampal URL Apps Script dalam CONFIG.API_URL.",
+  demoNote:"MOD DEMO — data contoh dalam pelayar ini sahaja. PIN demo: pentadbir 1234, ahli 5678.", summary:"Ringkasan", ofLoc:"item",
+  updatedAt:"Data dikemas kini", qrLabels:"Cetak label QR", scanTitle:"Imbasan QR", soundOn:"Bunyi dihidupkan", soundOff:"Bunyi dimatikan", langName:"BM", otherLoc:"Tiada lokasi",
+  shown:"dipaparkan", total:"jumlah", dates:"Tarikh", items:"Barang"
+ },
+ en:{
+  sub:"Inventory & Borrowing", search:"Search", places:"Locations", borrow:"Borrow", admin:"Admin",
+  ph:"Search apparatus, chemicals, location…", apparatus:"Apparatus", chemicals:"Chemicals", all:"All",
+  results:"results", more:"Show more", none:"Nothing found.", where:"Location", noloc:"Location not recorded",
+  qty:"Quantity", now:"Now", orig:"Original", free:"available", ada:"In stock", kurang:"Low", habis:"Out", out:"All borrowed",
+  moved4:"moved to Level 4", add:"Add", inCart:"in list", unknown:"N/A",
+  chemHidden:"The chemical list is for lab members only. Enter the member PIN in the Admin tab.",
+  owner:"Owner", size:"Size", balance:"Balance", bottles:"Bottles", expiry:"Expiry", expired:"Expired", soon:"Expiring soon", okx:"Valid",
+  noexp:"No expiry date", formula:"Formula",
+  cartEmpty:"Your borrow list is empty. Search for apparatus and tap “Add”.", yourItems:"Items to borrow", yourInfo:"Your details",
+  name:"Full name", phone:"Phone number", email:"Email (optional)", aff:"Status", affStud:"USIM student", affStaff:"USIM staff", affOut:"External",
+  ref:"Supervisor / contact person at USIM", from:"Borrow date", to:"Return date", purpose:"Purpose of use",
+  submit:"Submit request", sending:"Sending…", sent:"Request sent!", saveId:"Keep this ID to check the status:",
+  needApproval:"A lab administrator must approve the request before you collect the items.",
+  checkStatus:"Check request status", reqId:"Request ID (e.g. P-0001)", check:"Check", newReq:"New request",
+  remove:"Remove", lend:"Borrow",
+  err_need_name_phone:"Please enter your name and a valid phone number.", err_bad_dates:"Invalid dates (cannot be before today).",
+  err_too_long:"Borrow period is too long.", err_need_purpose:"Please enter a purpose.", err_no_items:"No items selected.",
+  err_not_enough:"Not enough quantity for one of the items.", err_item_not_borrowable:"One item cannot be borrowed.",
+  err_too_many_open:"You already have 3 open requests. Please wait until they are settled.", err_not_found:"Not found. Check the ID and phone number.",
+  err_need_id_phone:"Enter the ID and phone number.", err_admin_only:"Admin only.", err_server:"Server error. Try again.",
+  err_net:"No internet connection.", err_ref:"External users need a supervisor / contact person.",
+  Pending:"Pending", Approved:"Approved", Rejected:"Rejected", Returned:"Returned", Cancelled:"Cancelled", overdue:"Overdue",
+  loginTitle:"Sign in", loginHelp:"Enter a PIN. The member PIN unlocks the chemical list; the admin PIN unlocks full management.",
+  pin:"PIN", login:"Sign in", logout:"Sign out", badPin:"Wrong PIN.", roleMember:"Lab member", roleAdmin:"Administrator",
+  reqs:"Requests", stock:"Stock", log:"Log", pendingN:"pending", approve:"Approve", reject:"Reject", returned:"Returned",
+  note:"Note (optional)", period:"Period", contact:"Contact", purposeL:"Purpose", noReq:"No requests.",
+  fAll:"All", fNoLoc:"No location", fL4:"On Level 4", fLow:"Low / out", fExpired:"Expired", fSoon:"Expiring (90 days)", fNoExp:"No expiry date",
+  edit:"Edit", save:"Save", cancel:"Cancel", addItem:"Add item", saved:"Saved", copyReorder:"Copy re-order list", copied:"Copied",
+  category:"Category", brand:"Brand", notes:"Notes", borrowable:"Can be borrowed", yes:"Yes", no:"No", unit:"Unit",
+  qtyNow:"Quantity now (number)", qtyOrig:"Original quantity (number)", qtyNowT:"Quantity now (e.g. 8 units)", qtyOrigT:"Original quantity (e.g. 10 units)",
+  loc:"Location", cas:"CAS/Cat No", expiryD:"Expiry date (YYYY-MM-DD)", state:"State", tab:"Letter tab",
+  offline:"Offline — showing the last saved data.", loadErr:"Could not load data.", setup:"Paste your Apps Script URL into CONFIG.API_URL.",
+  demoNote:"DEMO MODE — sample data kept in this browser only. Demo PINs: admin 1234, member 5678.", summary:"Summary", ofLoc:"item(s)",
+  updatedAt:"Data updated", qrLabels:"Print QR labels", scanTitle:"QR scan", soundOn:"Sound on", soundOff:"Sound off", langName:"EN", otherLoc:"No location",
+  shown:"shown", total:"total", dates:"Dates", items:"Items"
+ }
+};
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+};
+const SS = {
+  get(k, d){ try{ const v = sessionStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+};
+
+/* ============================== state ============================== */
+const S = {
+  lang: LS.get('lab_lang', 'bm'), sound: LS.get('lab_sound', '1') === '1', theme: LS.get('lab_theme', ''),
+  pin: SS.get('lab_pin', ''), role: 'public', data: null, offline: false, loading: true, error: '',
+  tab: 'search', kind: 'apparatus', q: '', cat: '', limit: 40,
+  cart: JSON.parse(LS.get('lab_cart', '{}') || '{}'), open: {}, done: null,
+  adminTab: 'reqs', reqFilter: 'Pending', requests: null, logRows: null, stockQ: '', stockKind: 'apparatus', stockFilter: 'all', stockLimit: 40,
+  form: { name: LS.get('lab_name', ''), phone: LS.get('lab_phone', ''), email: '', aff: 'stud', ref: '', from: '', to: '', purpose: '' }
+};
+const t = k => (TX[S.lang] && TX[S.lang][k]) || TX.bm[k] || k;
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+
+/* ============================== icons ============================== */
+const IC = {
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>',
+  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  spkoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 4 6M21 9l-4 6"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>'
+};
+
+/* ============================== sound ============================== */
+let AC = null;
+function blip(freq = 620, dur = 0.05){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.12, AC.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + dur + 0.02);
+  }catch(e){}
+}
+document.addEventListener('click', e => { if(e.target.closest('button')) blip(); }, true);
+
+/* ============================== API ============================== */
+async function api(action, payload = {}, post = false){
+  const body = Object.assign({ action, pin: S.pin }, payload);
+  if(CONFIG.DEMO) return demoApi(action, body);
+  if(!CONFIG.API_URL || CONFIG.API_URL.indexOf('__API') === 0) return { ok:false, error:'setup' };
+  try{
+    let res;
+    post = post || !!S.pin;
+    if(post){
+      res = await fetch(CONFIG.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body), redirect:'follow' });
+    }else{
+      const q = Object.keys(body).filter(k => body[k] !== '' && body[k] != null).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(body[k])).join('&');
+      res = await fetch(CONFIG.API_URL + '?' + q, { redirect:'follow' });
+    }
+    return await res.json();
+  }catch(e){ return { ok:false, error:'net' }; }
+}
+const errText = (r) => t('err_' + (r && r.error)) !== 'err_' + (r && r.error) ? t('err_' + r.error) : (r && r.message) || t('err_server');
+
+/* ============================== helpers ============================== */
+function toast(msg){
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  $('#toastRoot').innerHTML = '';
+  $('#toastRoot').appendChild(el); setTimeout(() => el.remove(), 2600);
+}
+const num = v => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
+const free = a => { const n = num(a.qty_num); return n === null ? 0 : Math.max(0, n - (Number(a.reserved) || 0)); };
+function aStatus(a){
+  const n = num(a.qty_num), o = num(a.qty_orig_num);
+  if(n === null) return 'none';
+  if(n === 0) return 'habis';
+  if(free(a) === 0) return 'out';
+  if(o !== null && n < o) return 'kurang';
+  return 'ada';
+}
+function addDays(iso, d){ const x = new Date(iso + 'T00:00:00'); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); }
+function todayISO(){ return (S.data && S.data.today) || new Date().toISOString().slice(0, 10); }
+function expState(c){
+  const e = c.expiry;
+  if(!e) return c.expiry_text ? 'text' : 'none';
+  const td = todayISO();
+  if(e < td) return 'expired';
+  if(e <= addDays(td, 90)) return 'soon';
+  return 'ok';
+}
+function locTags(loc){
+  if(!loc) return [];
+  const parts = loc.split(/\s*(?:,|\/|&(?=\s*[A-Z]))\s*/).map(x => x.replace(/\s*-\s*\d+\s*$/, '').trim()).filter(Boolean);
+  const out = [];
+  parts.forEach((p, i) => {
+    if(/^\d+$/.test(p) && i > 0){ const m = parts[i-1].match(/^(Rak|Bench Dr|Tingkat)\s/i); if(m) p = m[1] + ' ' + p; }
+    out.push(p.replace(/^Tepi Rak/i, 'Rak'));
+  });
+  return Array.from(new Set(out));
+}
+function norm(s){ return String(s || '').toLowerCase(); }
+function hay(x, kind){
+  return norm(kind === 'chemical'
+    ? [x.name, x.formula, x.cas, x.brand, x.owner, x.location, x.notes, x.state].join(' ')
+    : [x.name, x.brand, x.category, x.location, x.notes].join(' '));
+}
+function match(list, kind, q){
+  const toks = norm(q).split(/\s+/).filter(Boolean);
+  if(!toks.length) return list;
+  const out = [];
+  list.forEach(x => {
+    const h = hay(x, kind);
+    if(toks.every(tk => h.indexOf(tk) >= 0)){
+      const n = norm(x.name);
+      out.push({ x, s: n.startsWith(toks[0]) ? 0 : n.indexOf(toks[0]) >= 0 ? 1 : 2 });
+    }
+  });
+  return out.sort((a, b) => a.s - b.s || norm(a.x.name).localeCompare(norm(b.x.name))).map(o => o.x);
+}
+function cartCount(){ return Object.values(S.cart).reduce((a, b) => a + b, 0); }
+function saveCart(){ LS.set('lab_cart', JSON.stringify(S.cart)); }
+
+/* ============================== load ============================== */
+async function load(){
+  S.loading = true; S.error = '';
+  const r = await api('list');
+  if(r && r.ok){
+    S.data = r; S.role = r.role; S.offline = false;
+    LS.set('lab_cache', JSON.stringify({ r, at: Date.now() }));
+  }else{
+    const c = LS.get('lab_cache', '');
+    if(c){ try{ const o = JSON.parse(c); S.data = o.r; S.role = 'public'; S.offline = true; }catch(e){} }
+    if(!S.data) S.error = r && r.error === 'setup' ? t('setup') : t('loadErr');
+  }
+  S.loading = false; S.loadedAt = Date.now();
+  chrome(); render();
+}
+
+/* ============================== chrome (header + nav) ============================== */
+function chrome(){
+  document.documentElement.lang = S.lang === 'bm' ? 'ms' : 'en';
+  if(S.theme) document.documentElement.setAttribute('data-theme', S.theme); else document.documentElement.removeAttribute('data-theme');
+  $('#labname').textContent = (S.data && S.data.lab) || 'Inventori Makmal';
+  $('#sub').textContent = t('sub');
+  $('#btnLang').innerHTML = IC.globe + '<span>' + t('langName') + '</span>';
+  $('#btnSound').innerHTML = S.sound ? IC.spk : IC.spkoff;
+  $('#btnTheme').innerHTML = S.theme === 'dark' ? IC.sun : IC.moon;
+  const hh = S.loadedAt ? new Date(S.loadedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  $('#credit').textContent = CONFIG.CREDIT + (hh ? ' · ' + t('updatedAt') + ' ' + hh : '');
+  const n = cartCount();
+  const items = [['search', 'search'], ['places', 'pin'], ['borrow', 'bag'], ['admin', 'shield']];
+  $('#nav').innerHTML = items.map(([k, ic]) => {
+    const tab = k === 'places' ? 'places' : k;
+    return '<button data-nav="' + tab + '" class="' + (S.tab === tab ? 'on' : '') + '">' + IC[ic] + '<span>' + esc(t(k)) + '</span>' +
+      (k === 'borrow' && n ? '<i class="dot">' + n + '</i>' : '') + '</button>';
+  }).join('');
+}
+$('#btnLang').onclick = () => { S.lang = S.lang === 'bm' ? 'en' : 'bm'; LS.set('lab_lang', S.lang); chrome(); render(); };
+$('#btnSound').onclick = () => { S.sound = !S.sound; LS.set('lab_sound', S.sound ? '1' : '0'); chrome(); toast(S.sound ? t('soundOn') : t('soundOff')); if(S.sound) blip(); };
+$('#btnTheme').onclick = () => { S.theme = S.theme === 'dark' ? '' : 'dark'; LS.set('lab_theme', S.theme); chrome(); };
+$('#nav').onclick = e => { const b = e.target.closest('[data-nav]'); if(!b) return; S.tab = b.dataset.nav; chrome(); render(); window.scrollTo(0, 0); };
+
+/* ============================== render dispatcher ============================== */
+function render(){
+  const v = $('#view');
+  if(S.loading && !S.data){ v.innerHTML = '<div class="empty">…</div>'; return; }
+  if(!S.data){ v.innerHTML = '<div class="banner bad">' + esc(S.error) + '</div>'; return; }
+  let top = '';
+  if(CONFIG.DEMO) top += '<div class="banner info">' + esc(t('demoNote')) + '</div>';
+  if(S.offline) top += '<div class="banner warn">' + esc(t('offline')) + '</div>';
+  v.innerHTML = top + '<div id="screen"></div>';
+  ({ search: vSearch, places: vPlaces, borrow: vBorrow, admin: vAdmin }[S.tab] || vSearch)();
+}
+const chemAllowed = () => !!(S.data && !S.data.chemicalsHidden);
+
+/* ============================== SEARCH ============================== */
+function vSearch(){
+  const D = S.data, el = $('#screen');
+  const cats = S.kind === 'apparatus' ? Array.from(new Set(D.apparatus.map(a => a.category).filter(Boolean))).sort() : [];
+  el.innerHTML =
+    '<div class="seg"><button data-kind="apparatus" class="' + (S.kind === 'apparatus' ? 'on' : '') + '">' + esc(t('apparatus')) + ' (' + D.apparatus.length + ')</button>' +
+    '<button data-kind="chemical" class="' + (S.kind === 'chemical' ? 'on' : '') + '">' + esc(t('chemicals')) + (chemAllowed() ? ' (' + D.chemicals.length + ')' : ' 🔒') + '</button></div>' +
+    '<div class="search">' + IC.search + '<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + esc(t('ph')) + '" value="' + esc(S.q) + '"></div>' +
+    (cats.length ? '<div class="chips"><button class="chip ' + (S.cat ? '' : 'on') + '" data-cat="">' + esc(t('all')) + '</button>' +
+      cats.map((c, i) => '<button class="chip k' + (i % 5) + ' ' + (S.cat === c ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '') +
+    '<div id="results"></div>';
+  $('#q').oninput = e => { S.q = e.target.value; S.limit = 40; results(); };
+  el.onclick = e => {
+    const k = e.target.closest('[data-kind]'); if(k){ S.kind = k.dataset.kind; S.cat = ''; S.limit = 40; vSearch(); return; }
+    const c = e.target.closest('[data-cat]'); if(c){ S.cat = c.dataset.cat; S.limit = 40; vSearch(); return; }
+    const m = e.target.closest('#more'); if(m){ S.limit += 40; results(); return; }
+    const a = e.target.closest('[data-add]'); if(a){ addToCart(a.dataset.add); return; }
+  };
+  results();
+}
+function results(){
+  const D = S.data, box = $('#results'); if(!box) return;
+  if(S.kind === 'chemical' && !chemAllowed()){
+    box.innerHTML = '<div class="card empty">🔒 ' + esc(t('chemHidden')) + '</div>'; return;
+  }
+  let list = S.kind === 'chemical' ? D.chemicals : D.apparatus;
+  if(S.kind === 'apparatus' && S.cat) list = list.filter(a => a.category === S.cat);
+  list = match(list, S.kind, S.q);
+  const shown = list.slice(0, S.limit);
+  box.innerHTML = '<div class="count">' + list.length + ' ' + esc(t('results')) + '</div>' +
+    (shown.length ? shown.map(x => S.kind === 'chemical' ? chemCard(x) : appCard(x)).join('') : '<div class="empty">' + esc(t('none')) + '</div>') +
+    (list.length > shown.length ? '<button class="btn ghost full" id="more">' + esc(t('more')) + '</button>' : '');
+}
+function locPill(loc){
+  return loc ? '<span class="pill loc">' + IC.pin + esc(loc) + '</span>' : '<span class="pill noloc">' + IC.pin + esc(t('noloc')) + '</span>';
+}
+function appCard(a){
+  const st = aStatus(a), f = free(a), inCart = S.cart[a.id] || 0;
+  const stLabel = { ada: t('ada'), kurang: t('kurang'), habis: t('habis'), out: t('out'), none: t('unknown') }[st];
+  const canBorrow = a.borrowable === 'Ya' && f > 0;
+  return '<div class="card app"><div class="row spread"><h3>' + esc(a.name) + '</h3><span class="b ' + st + '">' + esc(stLabel) + '</span></div>' +
+    '<div class="meta">' + esc([a.brand, a.category].filter(Boolean).join(' · ')) + '</div><div class="sp"></div>' +
+    '<div class="row">' + locPill(a.location) + '<span class="meta">' + esc(t('now')) + ': <b>' + esc(a.qty_now || '–') + '</b>' +
+    (a.qty_original && a.qty_original !== a.qty_now ? ' / ' + esc(t('orig')) + ': ' + esc(a.qty_original) : '') + '</span></div>' +
+    (a.moved_level4 ? '<div class="meta" style="margin-top:4px">⬆ ' + esc(a.moved_level4.replace(/^Ya\s*/i, '')) + ' ' + esc(t('moved4')) + '</div>' : '') +
+    (a.notes ? '<div class="meta" style="margin-top:4px">' + esc(a.notes) + '</div>' : '') +
+    (canBorrow ? '<div class="row spread" style="margin-top:8px"><span class="meta">' + f + ' ' + esc(t('free')) + (inCart ? ' · ' + inCart + ' ' + esc(t('inCart')) : '') + '</span>' +
+      '<button class="btn sm teal" data-add="' + esc(a.id) + '">+ ' + esc(t('add')) + '</button></div>' : '') + '</div>';
+}
+function chemCard(c){
+  const es = expState(c);
+  const eb = { expired: ['expired', t('expired')], soon: ['soon', t('soon')], ok: ['ok', t('okx')], none: ['none', t('noexp')], text: ['none', c.expiry_text] }[es];
+  return '<div class="card chem"><div class="row spread"><h3>' + esc(c.name) + '</h3><span class="b ' + eb[0] + '">' + esc(eb[1]) + '</span></div>' +
+    '<div class="meta">' + esc([c.formula, c.cas && 'CAS ' + c.cas, c.brand].filter(Boolean).join(' · ')) + '</div><div class="sp"></div>' +
+    '<div class="row">' + locPill(c.location) + (c.owner ? '<span class="pill own">' + esc(c.owner) + '</span>' : '') + (c.state ? '<span class="pill">' + esc(c.state) + '</span>' : '') + '</div>' +
+    '<div class="meta" style="margin-top:6px">' + esc(t('size')) + ': ' + esc(c.size || '–') + ' · ' + esc(t('bottles')) + ': ' + esc(c.bottles || '–') +
+    (c.balance ? ' · ' + esc(t('balance')) + ': ' + esc(c.balance) : '') + (c.expiry ? ' · ' + esc(t('expiry')) + ': ' + esc(c.expiry) : '') + '</div>' +
+    (c.notes ? '<div class="meta">' + esc(c.notes) + '</div>' : '') + '</div>';
+}
+function addToCart(id){
+  const a = S.data.apparatus.find(x => x.id === id); if(!a) return;
+  const cur = S.cart[id] || 0;
+  if(cur >= free(a)){ toast(t('err_not_enough')); return; }
+  S.cart[id] = cur + 1; saveCart(); chrome(); results(); toast('+1 ' + a.name);
+}
+
+/* ============================== LOCATIONS ============================== */
+function vPlaces(){
+  const D = S.data, el = $('#screen');
+  const groups = {};
+  const add = (x, kind) => {
+    const tags = locTags(x.location); if(!tags.length) tags.push('');
+    tags.forEach(tg => { (groups[tg] = groups[tg] || []).push({ x, kind }); });
+  };
+  D.apparatus.forEach(a => add(a, 'apparatus'));
+  if(chemAllowed()) D.chemicals.forEach(c => add(c, 'chemical'));
+  const keys = Object.keys(groups).filter(k => k).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  if(groups['']) keys.push('');
+  el.innerHTML = '<div class="count">' + keys.length + ' ' + esc(t('places')) + '</div>' + keys.map((k, ki) => {
+    const open = !!S.open[k], list = groups[k];
+    return '<div class="acc a' + (ki % 5) + '"><button data-loc="' + esc(k) + '"><span>' + IC.pin.replace('<svg', '<svg style="width:15px;height:15px;vertical-align:-2px;margin-right:6px"') + esc(k || t('otherLoc')) +
+      '</span><span class="meta">' + list.length + ' ' + esc(t('ofLoc')) + ' ' + (open ? '▾' : '▸') + '</span></button>' +
+      (open ? '<div class="in">' + list.sort((a, b) => norm(a.x.name).localeCompare(norm(b.x.name))).map(o =>
+        '<div class="it"><span>' + esc(o.x.name) + (o.kind === 'chemical' ? ' <span class="meta">(' + esc(t('chemicals')) + ')</span>' : '') + '</span><b>' +
+        esc(o.kind === 'chemical' ? (o.x.bottles || '') : (o.x.qty_now || '')) + '</b></div>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+  el.onclick = e => { const b = e.target.closest('[data-loc]'); if(!b) return; S.open[b.dataset.loc] = !S.open[b.dataset.loc]; vPlaces(); };
+}
+
+/* ============================== BORROW ============================== */
+function vBorrow(){
+  const D = S.data, el = $('#screen'), F = S.form;
+  if(!F.from){ F.from = todayISO(); F.to = addDays(F.from, D.maxDays || 14); }
+  if(S.done){
+    el.innerHTML = '<div class="card" style="text-align:center"><h2 style="margin:4px 0">✅ ' + esc(t('sent')) + '</h2><div class="meta">' + esc(t('saveId')) +
+      '</div><div class="big" style="margin:8px 0">' + esc(S.done) + '</div><div class="banner info">' + esc(t('needApproval')) +
+      '</div><button class="btn full" id="newReq">' + esc(t('newReq')) + '</button></div>' + statusBox();
+    $('#newReq').onclick = () => { S.done = null; vBorrow(); };
+    bindStatus(); return;
+  }
+  const ids = Object.keys(S.cart).filter(id => D.apparatus.some(a => a.id === id));
+  let html = '';
+  if(!ids.length){
+    html += '<div class="card empty">' + esc(t('cartEmpty')) + '</div>';
+  }else{
+    html += '<h3 class="sec">' + esc(t('yourItems')) + '</h3>' + ids.map(id => {
+      const a = D.apparatus.find(x => x.id === id);
+      return '<div class="card app"><div class="row spread"><div><b>' + esc(a.name) + '</b><div class="meta">' + esc(a.location || '') + ' · ' + free(a) + ' ' + esc(t('free')) +
+        '</div></div><div class="step"><button data-dec="' + id + '">−</button><span>' + S.cart[id] + '</span><button data-inc="' + id + '">+</button></div></div></div>';
+    }).join('');
+    html += '<h3 class="sec">' + esc(t('yourInfo')) + '</h3><div class="card">' +
+      '<label>' + esc(t('name')) + '</label><input class="f" id="f_name" maxlength="80" autocomplete="name" value="' + esc(F.name) + '">' +
+      '<label>' + esc(t('phone')) + '</label><input class="f" id="f_phone" maxlength="25" inputmode="tel" autocomplete="tel" value="' + esc(F.phone) + '">' +
+      '<label>' + esc(t('email')) + '</label><input class="f" id="f_email" maxlength="80" inputmode="email" autocomplete="email" value="' + esc(F.email) + '">' +
+      '<label>' + esc(t('aff')) + '</label><select class="f" id="f_aff">' +
+      [['stud', t('affStud')], ['staff', t('affStaff')], ['out', t('affOut')]].map(([v, l]) => '<option value="' + v + '"' + (F.aff === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
+      '<label>' + esc(t('ref')) + (F.aff === 'out' ? ' *' : '') + '</label><input class="f" id="f_ref" maxlength="80" value="' + esc(F.ref) + '">' +
+      '<div class="two"><div><label>' + esc(t('from')) + '</label><input class="f" type="date" id="f_from" min="' + todayISO() + '" value="' + esc(F.from) + '"></div>' +
+      '<div><label>' + esc(t('to')) + '</label><input class="f" type="date" id="f_to" min="' + todayISO() + '" value="' + esc(F.to) + '"></div></div>' +
+      '<label>' + esc(t('purpose')) + '</label><textarea class="f" id="f_purpose" maxlength="300">' + esc(F.purpose) + '</textarea>' +
+      '<input class="hp" id="f_web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<div class="banner info" style="margin:12px 0 10px">' + esc(t('needApproval')) + '</div>' +
+      '<button class="btn full" id="send">' + esc(t('submit')) + '</button></div>';
+  }
+  html += statusBox();
+  el.innerHTML = html;
+  el.onclick = e => {
+    const d = e.target.closest('[data-dec]'), i = e.target.closest('[data-inc]');
+    if(d){ const id = d.dataset.dec; S.cart[id]--; if(S.cart[id] <= 0) delete S.cart[id]; saveCart(); chrome(); vBorrow(); }
+    if(i){ const id = i.dataset.inc, a = D.apparatus.find(x => x.id === id); if(S.cart[id] < free(a)){ S.cart[id]++; saveCart(); chrome(); vBorrow(); } else toast(t('err_not_enough')); }
+  };
+  const bind = (id, k) => { const n = $('#' + id); if(n) n.oninput = () => { F[k] = n.value; }; };
+  bind('f_name', 'name'); bind('f_phone', 'phone'); bind('f_email', 'email'); bind('f_ref', 'ref'); bind('f_from', 'from'); bind('f_to', 'to'); bind('f_purpose', 'purpose');
+  const aff = $('#f_aff'); if(aff) aff.onchange = () => { F.aff = aff.value; vBorrow(); };
+  const send = $('#send'); if(send) send.onclick = submitRequest;
+  bindStatus();
+}
+async function submitRequest(){
+  const D = S.data, F = S.form, btn = $('#send');
+  if(F.aff === 'out' && !F.ref.trim()){ toast(t('err_ref')); return; }
+  const affName = { stud: t('affStud'), staff: t('affStaff'), out: t('affOut') }[F.aff];
+  btn.disabled = true; btn.textContent = t('sending');
+  const items = Object.keys(S.cart).map(id => ({ id, qty: S.cart[id] }));
+  const r = await api('submit', { name: F.name, phone: F.phone, email: F.email, affiliation: affName, reference: F.ref, purpose: F.purpose,
+    date_from: F.from, date_to: F.to, items, website: ($('#f_web') || {}).value || '' }, true);
+  if(r && r.ok){
+    LS.set('lab_name', F.name); LS.set('lab_phone', F.phone);
+    S.cart = {}; saveCart(); S.done = r.id; F.purpose = ''; chrome(); load();
+  }else{
+    btn.disabled = false; btn.textContent = t('submit'); toast(errText(r));
+  }
+}
+function statusBox(){
+  return '<h3 class="sec">' + esc(t('checkStatus')) + '</h3><div class="card"><div class="two">' +
+    '<div><label>' + esc(t('reqId')) + '</label><input class="f" id="s_id" maxlength="12"></div>' +
+    '<div><label>' + esc(t('phone')) + '</label><input class="f" id="s_ph" inputmode="tel" value="' + esc(S.form.phone) + '"></div></div>' +
+    '<button class="btn ghost full" id="s_go" style="margin-top:10px">' + esc(t('check')) + '</button><div id="s_out"></div></div>';
+}
+function bindStatus(){
+  const go = $('#s_go'); if(!go) return;
+  go.onclick = async () => {
+    const r = await api('status', { id: $('#s_id').value, phone: $('#s_ph').value });
+    const out = $('#s_out');
+    if(!r.ok){ out.innerHTML = '<div class="banner bad" style="margin-top:10px">' + esc(errText(r)) + '</div>'; return; }
+    out.innerHTML = '<div style="margin-top:10px"><span class="b ' + r.status.toLowerCase() + '">' + esc(t(r.status)) + '</span><div class="meta" style="margin-top:6px">' +
+      esc(r.items_text) + '<br>' + esc(r.date_from) + ' → ' + esc(r.date_to) + (r.admin_note ? '<br>“' + esc(r.admin_note) + '”' : '') + '</div></div>';
+  };
+}
+
+/* ============================== ADMIN ============================== */
+function vAdmin(){
+  const el = $('#screen');
+  if(S.role === 'public'){
+    el.innerHTML = '<div class="card"><h2 style="margin:0 0 4px">' + esc(t('loginTitle')) + '</h2><div class="meta">' + esc(t('loginHelp')) + '</div>' +
+      '<label>' + esc(t('pin')) + '</label><input class="f" id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="btn full" id="go" style="margin-top:12px">' + esc(t('login')) + '</button></div>';
+    const go = async () => {
+      const pin = $('#pin').value.trim(); if(!pin) return;
+      S.pin = pin; const r = await api('list');
+      if(r && r.ok && r.role !== 'public'){ SS.set('lab_pin', pin); S.data = r; S.role = r.role; S.requests = null; chrome(); render(); }
+      else{ S.pin = ''; toast(t('badPin')); }
+    };
+    $('#go').onclick = go; $('#pin').onkeydown = e => { if(e.key === 'Enter') go(); };
+    return;
+  }
+  const head = '<div class="row spread" style="margin-bottom:10px"><span class="pill">' + esc(S.role === 'admin' ? t('roleAdmin') : t('roleMember')) +
+    '</span><span class="row">' + (S.role === 'admin' && !CONFIG.DEMO ? '<a class="btn sm ghost" style="text-decoration:none" href="qr.html" target="_blank" rel="noopener">' + esc(t('qrLabels')) + '</a>' : '') +
+    '<button class="btn sm ghost" id="out">' + esc(t('logout')) + '</button></span></div>';
+  if(S.role !== 'admin'){ el.innerHTML = head + '<div class="card">' + esc(t('chemicals')) + ' ✔</div>'; bindLogout(); return; }
+  el.innerHTML = head + '<div class="seg">' + [['reqs', t('reqs')], ['stock', t('stock')], ['log', t('log')]].map(([k, l]) =>
+    '<button data-at="' + k + '" class="' + (S.adminTab === k ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div><div id="adm"></div>';
+  bindLogout();
+  el.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { S.adminTab = b.dataset.at; vAdmin(); });
+  ({ reqs: admReqs, stock: admStock, log: admLog }[S.adminTab])();
+}
+function bindLogout(){
+  const o = $('#out'); if(o) o.onclick = () => { S.pin = ''; SS.del('lab_pin'); S.role = 'public'; S.requests = null; load(); };
+}
+async function admReqs(){
+  const box = $('#adm');
+  if(!S.requests){ box.innerHTML = '<div class="empty">…</div>'; const r = await api('requests'); if(!r.ok){ box.innerHTML = '<div class="banner bad">' + esc(errText(r)) + '</div>'; return; } S.requests = r.requests; }
+  const td = todayISO();
+  const isOver = q => q.status === 'Approved' && q.date_to < td;
+  const counts = {}; S.requests.forEach(q => { counts[q.status] = (counts[q.status] || 0) + 1; });
+  const over = S.requests.filter(isOver).length;
+  const fl = ['Pending', 'Approved', 'Returned', 'Rejected', 'all'];
+  let list = S.requests.filter(q => S.reqFilter === 'all' || q.status === S.reqFilter);
+  box.innerHTML = '<div class="chips">' + fl.map(f => '<button class="chip ' + (S.reqFilter === f ? 'on' : '') + '" data-rf="' + f + '">' +
+    esc(f === 'all' ? t('all') : t(f)) + (f !== 'all' ? ' (' + (counts[f] || 0) + ')' : '') + '</button>').join('') + '</div>' +
+    (over ? '<div class="banner bad">' + over + ' ' + esc(t('overdue')) + '</div>' : '') +
+    (list.length ? list.map(q => {
+      let items = []; try{ items = JSON.parse(q.items_json || '[]'); }catch(e){}
+      return '<div class="card req"><div class="row spread"><b>' + esc(q.id) + ' · ' + esc(q.name) + '</b><span class="b ' + (isOver(q) ? 'overdue' : q.status.toLowerCase()) + '">' +
+        esc(isOver(q) ? t('overdue') : t(q.status)) + '</span></div><div class="meta">' + esc(q.affiliation) + (q.reference ? ' · ' + esc(q.reference) : '') + '</div>' +
+        '<div class="meta">☎ <a href="tel:' + esc(q.phone) + '">' + esc(q.phone) + '</a>' + (q.email ? ' · ' + esc(q.email) : '') + '</div>' +
+        '<div style="margin:6px 0">' + items.map(i => esc(i.name) + ' × ' + i.qty).join('<br>') + '</div>' +
+        '<div class="meta">' + esc(q.date_from) + ' → ' + esc(q.date_to) + '</div><div class="meta">' + esc(t('purposeL')) + ': ' + esc(q.purpose) + '</div>' +
+        (q.admin_note ? '<div class="meta">“' + esc(q.admin_note) + '”</div>' : '') +
+        (q.status === 'Pending' ? '<div class="row" style="margin-top:8px"><button class="btn sm" data-d="' + q.id + '|Approved" style="background:linear-gradient(120deg,#35C2A6,var(--teal))">' + esc(t('approve')) + '</button><button class="btn sm bad" data-d="' + q.id + '|Rejected">' + esc(t('reject')) + '</button></div>' : '') +
+        (q.status === 'Approved' ? '<div class="row" style="margin-top:8px"><button class="btn sm" data-d="' + q.id + '|Returned">' + esc(t('returned')) + '</button></div>' : '') + '</div>';
+    }).join('') : '<div class="empty">' + esc(t('noReq')) + '</div>');
+  box.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { S.reqFilter = b.dataset.rf; admReqs(); });
+  box.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+    const [id, st] = b.dataset.d.split('|');
+    let note = '';
+    if(st !== 'Returned'){ note = prompt(t('note')) || ''; }
+    const r = await api('decide', { id, status: st, note }, true);
+    if(r.ok){ toast(t('saved')); S.requests = null; await load(); } else toast(errText(r));
+  });
+}
+function admStock(){
+  const box = $('#adm'), D = S.data, K = S.stockKind;
+  const list0 = K === 'chemical' ? D.chemicals : D.apparatus;
+  const f = S.stockFilter;
+  const passF = (x, fl) => {
+    if(fl === 'all') return true;
+    if(fl === 'noloc') return !x.location;
+    if(K === 'apparatus'){ if(fl === 'l4') return !!x.moved_level4; if(fl === 'low') return ['habis', 'kurang'].includes(aStatus(x)); }
+    else{ const es = expState(x); if(fl === 'expired') return es === 'expired'; if(fl === 'soon') return es === 'soon'; if(fl === 'noexp') return es === 'none' || es === 'text'; }
+    return true;
+  };
+  const pass = x => passF(x, f);
+  const cnt = {}; list0.forEach(x => ['noloc', 'l4', 'low', 'expired', 'soon', 'noexp'].forEach(k => { if(passF(x, k)) cnt[k] = (cnt[k] || 0) + 1; }));
+  const tiles = K === 'apparatus' ? [['all', t('fAll'), list0.length], ['low', t('fLow'), cnt.low || 0], ['l4', t('fL4'), cnt.l4 || 0], ['noloc', t('fNoLoc'), cnt.noloc || 0]]
+    : [['all', t('fAll'), list0.length], ['expired', t('fExpired'), cnt.expired || 0], ['soon', t('fSoon'), cnt.soon || 0], ['noexp', t('fNoExp'), cnt.noexp || 0], ['noloc', t('fNoLoc'), cnt.noloc || 0]];
+  const list = match(list0.filter(pass), K, S.stockQ);
+  box.innerHTML = '<div class="seg"><button data-sk="apparatus" class="' + (K === 'apparatus' ? 'on' : '') + '">' + esc(t('apparatus')) + '</button><button data-sk="chemical" class="' + (K === 'chemical' ? 'on' : '') + '">' + esc(t('chemicals')) + '</button></div>' +
+    '<div class="tiles">' + tiles.map(([k, l, n], ti) => '<button class="tile t' + (ti % 5) + ' ' + (f === k ? 'on' : '') + '" data-sf="' + k + '"><b>' + n + '</b><span>' + esc(l) + '</span></button>').join('') + '</div>' +
+    '<div class="row" style="margin-bottom:8px"><div class="search" style="flex:1;margin:0">' + IC.search + '<input id="sq" type="search" placeholder="' + esc(t('ph')) + '" value="' + esc(S.stockQ) + '"></div>' +
+    '<button class="btn vio" id="addNew">+ ' + esc(t('addItem')) + '</button></div>' +
+    (K === 'apparatus' && f === 'low' ? '<button class="btn ghost full" id="copyRe" style="margin-bottom:10px">' + esc(t('copyReorder')) + '</button>' : '') +
+    '<div class="count">' + list.length + ' ' + esc(t('results')) + '</div><div id="sl"></div>';
+  const drawList = () => {
+    const sl = $('#sl');
+    sl.innerHTML = list.slice(0, S.stockLimit).map(x => '<div class="card ' + (K === 'chemical' ? 'chem' : 'app') + '"><div class="row spread"><div style="min-width:0"><b>' + esc(x.name) + '</b><div class="meta">' + esc(x.id) + ' · ' + esc(x.location || t('noloc')) +
+      ' · ' + esc(K === 'apparatus' ? x.qty_now : (x.bottles || '')) + '</div></div><button class="btn sm ghost" data-ed="' + x.id + '">' + esc(t('edit')) + '</button></div></div>').join('') +
+      (list.length > S.stockLimit ? '<button class="btn ghost full" id="smore">' + esc(t('more')) + '</button>' : '');
+    const m = $('#smore'); if(m) m.onclick = () => { S.stockLimit += 40; drawList(); };
+    sl.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editItem(K, b.dataset.ed));
+  };
+  drawList();
+  box.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { S.stockKind = b.dataset.sk; S.stockFilter = 'all'; S.stockLimit = 40; admStock(); });
+  box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { S.stockFilter = b.dataset.sf; S.stockLimit = 40; admStock(); });
+  $('#sq').oninput = e => { S.stockQ = e.target.value; clearTimeout(admStock._t); admStock._t = setTimeout(() => { const v = e.target.value; admStock(); const n = $('#sq'); n.focus(); n.setSelectionRange(v.length, v.length); }, 250); };
+  $('#addNew').onclick = () => editItem(K, null);
+  const cr = $('#copyRe'); if(cr) cr.onclick = async () => {
+    const txt = list.map(x => '- ' + x.name + (x.brand ? ' (' + x.brand + ')' : '') + ' — ' + t('now') + ': ' + (x.qty_now || 0) + ' / ' + t('orig') + ': ' + (x.qty_original || '?')).join('\n');
+    try{ await navigator.clipboard.writeText(txt); toast(t('copied')); }catch(e){ prompt('Copy:', txt); }
+  };
+}
+const FIELDS = {
+  apparatus: [['name', 'name', 'text'], ['brand', 'brand'], ['category', 'category'], ['qty_now', 'qtyNowT'], ['qty_original', 'qtyOrigT'],
+    ['location', 'loc'], ['moved_level4', 'moved4'], ['notes', 'notes'], ['borrowable', 'borrowable', 'yn']],
+  chemical: [['name', 'name'], ['formula', 'formula'], ['cas', 'cas'], ['brand', 'brand'], ['owner', 'owner'], ['location', 'loc'], ['size', 'size'], ['bottles', 'bottles'], ['balance', 'balance'],
+    ['expiry', 'expiryD'], ['expiry_text', 'expiry'], ['state', 'state'], ['notes', 'notes']]
+};
+function editItem(kind, id){
+  const D = S.data, list = kind === 'chemical' ? D.chemicals : D.apparatus;
+  const x = id ? list.find(i => i.id === id) : {};
+  const locs = Array.from(new Set(D.apparatus.map(a => a.location).filter(Boolean))).sort();
+  const root = $('#modalRoot');
+  root.innerHTML = '<div class="modal"><div class="sheet"><h2>' + esc(id ? t('edit') + ' · ' + id : t('addItem')) + '</h2>' +
+    FIELDS[kind].map(([k, lab, type]) => {
+      const v = x[k] == null ? '' : x[k];
+      if(type === 'yn') return '<label>' + esc(t(lab)) + '</label><select class="f" data-k="' + k + '"><option value="Ya"' + (v !== 'Tidak' ? ' selected' : '') + '>' + esc(t('yes')) + '</option><option value="Tidak"' + (v === 'Tidak' ? ' selected' : '') + '>' + esc(t('no')) + '</option></select>';
+      return '<label>' + esc(t(lab)) + '</label><input class="f" data-k="' + k + '" value="' + esc(v) + '"' + (k === 'location' ? ' list="locs"' : '') + '>';
+    }).join('') + '<datalist id="locs">' + locs.map(l => '<option value="' + esc(l) + '">').join('') + '</datalist>' +
+    '<div class="row" style="margin-top:16px"><button class="btn" id="sv" style="flex:1">' + esc(t('save')) + '</button><button class="btn ghost" id="cx">' + esc(t('cancel')) + '</button></div></div></div>';
+  $('#cx').onclick = () => { root.innerHTML = ''; };
+  $('#sv').onclick = async () => {
+    const fields = {}; root.querySelectorAll('[data-k]').forEach(n => { fields[n.dataset.k] = n.value; });
+    const r = await api(id ? 'updateItem' : 'addItem', { kind, id, fields }, true);
+    if(r.ok){ root.innerHTML = ''; toast(t('saved')); await load(); } else toast(errText(r));
+  };
+}
+async function admLog(){
+  const box = $('#adm'); box.innerHTML = '<div class="empty">…</div>';
+  const r = await api('log'); if(!r.ok){ box.innerHTML = '<div class="banner bad">' + esc(errText(r)) + '</div>'; return; }
+  box.innerHTML = r.log.length ? r.log.map(l => '<div class="card"><div class="meta">' + esc(l.time) + ' · ' + esc(l.who) + ' · ' + esc(l.action) + '</div>' + esc(l.detail) + '</div>').join('') : '<div class="empty">–</div>';
+}
+
+/* ============================== DEMO backend (demo.html only) ============================== */
+function demoApi(action, b){
+  let st; try{ st = JSON.parse(LS.get('lab_demo', '')); }catch(e){}
+  if(!st){ st = { apparatus: DEMO_DATA.apparatus, chemicals: DEMO_DATA.chemicals, requests: [], log: [] }; }
+  const save = () => LS.set('lab_demo', JSON.stringify(st));
+  const role = b.pin === '1234' ? 'admin' : b.pin === '5678' ? 'member' : 'public';
+  const today = new Date().toISOString().slice(0, 10);
+  const reserved = () => { const r = {}; st.requests.filter(q => q.status === 'Approved').forEach(q => JSON.parse(q.items_json).forEach(i => { r[i.id] = (r[i.id] || 0) + i.qty; })); return r; };
+  const ok = o => Promise.resolve(Object.assign({ ok: true }, o));
+  const bad = (e, o) => Promise.resolve(Object.assign({ ok: false, error: e }, o));
+  const pq = v => { const m = String(v == null ? '' : v).trim().match(/^(\d+(?:\.\d+)?)\s*(.*)$/); return m ? { n: Number(m[1]), unit: m[2] || 'unit' } : { n: '', unit: String(v || '') }; };
+  st.apparatus.forEach(a => { const n = pq(a.qty_now), o = pq(a.qty_original); a.qty_num = n.n; a.qty_orig_num = o.n; a.unit = n.unit || o.unit; });
+  if(action === 'list'){
+    const res = reserved();
+    return ok({ role, lab: 'Makmal Penyelidikan Sains FST 2.3', maxDays: 14, today,
+      apparatus: st.apparatus.map(a => Object.assign({}, a, { reserved: res[a.id] || 0 })),
+      chemicals: role === 'public' ? [] : st.chemicals, chemicalsHidden: role === 'public' });
+  }
+  if(action === 'submit'){
+    const res = reserved(), items = [], text = [];
+    if(!b.name || String(b.phone).replace(/\D/g, '').length < 8) return bad('need_name_phone');
+    if(!b.purpose) return bad('need_purpose');
+    if(!b.date_from || b.date_from < today || b.date_to < b.date_from) return bad('bad_dates');
+    for(const w of (b.items || [])){
+      const a = st.apparatus.find(x => x.id === w.id); const f = a ? (Number(a.qty_num) || 0) - (res[a.id] || 0) : 0;
+      if(!a || a.borrowable !== 'Ya') return bad('item_not_borrowable');
+      if(w.qty < 1 || w.qty > f) return bad('not_enough');
+      items.push({ id: a.id, name: a.name, qty: w.qty }); text.push(a.name + ' x' + w.qty);
+    }
+    if(!items.length) return bad('no_items');
+    const id = 'P-' + ('0000' + (st.requests.length + 1)).slice(-4);
+    st.requests.push({ id, created: today, status: 'Pending', name: b.name, phone: b.phone, email: b.email, affiliation: b.affiliation, reference: b.reference,
+      purpose: b.purpose, date_from: b.date_from, date_to: b.date_to, items_json: JSON.stringify(items), items_text: text.join('; '), admin_note: '' });
+    save(); return ok({ id });
+  }
+  if(action === 'status'){
+    const q = st.requests.find(x => x.id === String(b.id).toUpperCase() && String(x.phone).replace(/\D/g, '') === String(b.phone).replace(/\D/g, ''));
+    return q ? ok(q) : bad('not_found');
+  }
+  if(role !== 'admin') return bad('admin_only');
+  if(action === 'requests') return ok({ requests: st.requests.slice().reverse(), today });
+  if(action === 'decide'){ const q = st.requests.find(x => x.id === b.id); if(!q) return bad('not_found'); q.status = b.status; if(b.note) q.admin_note = b.note; st.log.push({ time: today, who: 'admin', action: 'decide', detail: b.id + ' -> ' + b.status }); save(); return ok({}); }
+  if(action === 'updateItem'){
+    const l = b.kind === 'chemical' ? st.chemicals : st.apparatus, x = l.find(i => i.id === b.id); if(!x) return bad('not_found');
+    Object.keys(b.fields).forEach(k => { x[k] = b.fields[k]; }); x.last_updated = today; st.log.push({ time: today, who: 'admin', action: 'edit', detail: b.id }); save(); return ok({ changed: 1 });
+  }
+  if(action === 'addItem'){
+    const l = b.kind === 'chemical' ? st.chemicals : st.apparatus; if(!b.fields.name) return bad('need_name');
+    const id = (b.kind === 'chemical' ? 'C' : 'A') + ('000' + (l.length + 1)).slice(-3);
+    l.push(Object.assign({ borrowable: 'Ya' }, b.fields, { id, last_updated: today })); save(); return ok({ id });
+  }
+  if(action === 'log') return ok({ log: st.log.slice().reverse() });
+  return bad('unknown_action');
+}
+
+/* ============================== boot ============================== */
+if('serviceWorker' in navigator && !CONFIG.DEMO && location.protocol.indexOf('http') === 0){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
+function applyDeepLink(){
+  let p; try{ p = new URLSearchParams(location.search); }catch(e){ return; }
+  const loc = p.get('loc'), item = p.get('item');
+  if(loc){ S.tab = 'places'; S.open = {}; S.open[loc] = true; S.focusLoc = loc; }
+  else if(item && S.data){
+    const a = S.data.apparatus.find(x => x.id === item), c = (S.data.chemicals || []).find(x => x.id === item);
+    if(a){ S.tab = 'search'; S.kind = 'apparatus'; S.q = a.name; }
+    else if(c){ S.tab = 'search'; S.kind = 'chemical'; S.q = c.name; }
+  }
+}
+const _load = load;
+load = async function(){
+  await _load();
+  if(!S.deepDone){ S.deepDone = true; applyDeepLink(); chrome(); render(); if(S.focusLoc){ const b = document.querySelector('[data-loc]'); const all = document.querySelectorAll('[data-loc]'); all.forEach(x => { if(x.dataset.loc === S.focusLoc) x.scrollIntoView({ block: 'center' }); }); } }
+};
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && S.loadedAt && Date.now() - S.loadedAt > 60000 && !$('#modalRoot').innerHTML) load();
+});
+chrome();
+load();
+</script>
+</body>
+</html>
