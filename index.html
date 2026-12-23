@@ -206,6 +206,12 @@ header small{display:block}
 .pinbox h2{margin:0 0 4px;font-size:1.15rem}
 .pinbox input{text-align:center;letter-spacing:6px;font-size:1.2rem}
 .sbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ask{max-width:420px;border-radius:22px;margin:auto 14px;padding:18px 16px 16px}
+.ask p{margin:6px 0 10px;line-height:1.5}
+.modal.mid{align-items:center}
+.amt{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:8px;margin-top:9px;align-items:center}
+.amt .f{margin:0}
+.amt .rm{border:0;background:var(--soft);color:var(--ink);height:40px;border-radius:12px;font-size:1rem;cursor:pointer}
 .hint{display:flex;gap:8px;align-items:flex-start}
 nav [data-nav=status].on{color:var(--vio);background:var(--vio-l)}
 nav [data-nav=manage].on{color:#B8860B;background:var(--gold-l)}
@@ -232,7 +238,7 @@ const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbygBQ6hb7W-ZhYnsLl9FXy_XHPhWubKK17IJfP0M3hZByQ7zyxT-i75AhGRCHSbLK1d/exec",          // paste your Apps Script Web App URL (ends with /exec)
   CREDIT: "© 2026 Research Lab FST 2.3. All rights reserved.",
   LAB_NAMES: { bm: "Makmal Penyelidikan FST 2.3", en: "Research Lab FST 2.3" },   // header name per language
-  VERSION: "1.1",
+  VERSION: "2.1",
   SUPERVISORS: [                    // edit names / titles here (bm = Malay, en = English)
     { bm: "Prof. Madya Dr. Syaza Azhari", en: "Assoc. Prof. Dr. Syaza Azhari" },
     { bm: "Dr. Nadrahtul Huda Misral",    en: "Dr. Nadrahtul Huda Misral" },
@@ -245,6 +251,13 @@ const DEMO_DATA = null;
 /* ============================== i18n ============================== */
 const TX = {
  bm:{
+  loadingT:"Memuatkan data…", askApprove:"Luluskan permohonan ini?", askReject:"Tolak permohonan ini?", askHandled:"Tandakan laporan ini selesai?",
+  err_locked:"Terlalu banyak PIN salah. Cuba lagi dalam {n} minit.", pinLeftT:"PIN salah. {n} cubaan lagi.", pinShortT:"PIN pentadbir anda pendek. Guna sekurang-kurangnya 6 digit: Apps Script > Project Settings > Script properties > ADMIN_PIN.",
+  err_need_name:"Sila isi nama.", err_need_email_m:"Sila isi emel yang sah (untuk peringatan pulangan).", emailM:"Emel (untuk peringatan pulangan)",
+  err_update_app:"Sila tutup dan buka semula app (versi baharu).", err_not_found_item:"Bahan kimia tidak dijumpai. Muat semula app.",
+  err_need_amount:"Isi jumlah yang digunakan: {name}", err_bad_unit:"Unit tidak sepadan dengan baki {bal}: {name}", err_over_balance:"Baki hanya {bal}: {name}. Jika salah, minta pentadbir betulkan baki.", err_chem_expired:"{name} sudah tamat tempoh.",
+  use:"Guna", usedAmt:"Jumlah digunakan", unitT:"Unit", chemUse:"Bahan kimia digunakan", appBorrow:"Radas dipinjam", balNow:"Baki", balNone:"Baki tidak direkod", expWarnT:"Bahan kimia tamat tempoh", expWarn:"{name} tamat tempoh pada {d}. Tanya penyelia sebelum menggunakannya.", expGo:"Tetap tambah",
+  usageT:"Penggunaan", activity:"Aktiviti", noUsage:"Tiada rekod penggunaan.", balArrow:"Baki", copyDisp:"Salin senarai pelupusan", csvDisp:"Muat turun (CSV)", maxNote:"Maksimum {n} hari.",
   sub:"Inventori & Pinjaman", search:"Cari", places:"Lokasi", borrow:"Pinjam", admin:"Pentadbir",
   ph:"Cari radas, bahan kimia, lokasi…", apparatus:"Radas", chemicals:"Bahan Kimia", all:"Semua",
   results:"hasil", more:"Papar lagi", none:"Tiada hasil dijumpai.", where:"Lokasi", noloc:"Lokasi belum direkod",
@@ -261,7 +274,7 @@ const TX = {
   checkStatus:"Semak status permohonan", reqId:"ID permohonan (cth. P-0001)", check:"Semak", newReq:"Permohonan baru",
   remove:"Buang", lend:"Pinjam",
   err_need_name_phone:"Sila isi nama dan no. telefon yang sah.", err_need_email:"Sila isi alamat emel yang sah (untuk emel kelulusan).", err_bad_dates:"Tarikh tidak sah (tidak boleh sebelum hari ini).",
-  err_too_long:"Tempoh pinjaman terlalu lama.", err_need_purpose:"Sila isi tujuan.", err_no_items:"Tiada barang dipilih.",
+  err_too_long:"Tempoh pinjaman melebihi had {n} hari.", err_need_purpose:"Sila isi tujuan.", err_no_items:"Tiada barang dipilih.",
   err_not_enough:"Kuantiti tidak mencukupi untuk salah satu barang.", err_item_not_borrowable:"Satu barang tidak boleh dipinjam.",
   err_too_many_open:"Anda ada 3 permohonan aktif. Tunggu sehingga selesai.", err_not_found:"Tidak dijumpai. Semak ID dan no. telefon.",
   err_need_id_phone:"Masukkan ID dan no. telefon.", err_admin_only:"Hanya untuk pentadbir.", err_server:"Ralat pelayan. Cuba lagi.",
@@ -285,21 +298,28 @@ const TX = {
   g3t:"Pinjam barang", g3:"Sebagai Pelawat: tekan + Tambah pada barang, buka tab Pinjam, isi maklumat dan tarikh, kemudian Hantar. Anda akan dapat ID permohonan. Barang hanya boleh diambil selepas pentadbir meluluskan.",
   g4t:"Semak status permohonan", g4:"Di tab Status, masukkan ID permohonan dan no. telefon yang sama untuk melihat status: Menunggu, Diluluskan, Ditolak atau Dipulangkan.",
   g5t:"Bahan kimia", g5:"Pelawat boleh melihat senarai bahan kimia dan lokasinya. Untuk menggunakan bahan kimia, minta kebenaran daripada pentadbir atau ahli pemilik. Ahli makmal juga melihat CAS dan tarikh luput.",
-  g6t:"Untuk pentadbir", g6:"Di bahagian Pentadbir: luluskan atau tolak permohonan, tandakan Dipulangkan, ubah stok dan lokasi, tambah item dan cetak label QR. Data juga boleh diubah terus dalam Google Sheet.",
+  g6t:"Untuk pentadbir", g6:"Di bahagian Pentadbir: luluskan atau tolak permohonan, tandakan Dipulangkan, lihat pinjaman Lewat, ubah stok dan lokasi, tambah item dan cetak label QR. Penggunaan bahan kimia ada di tab Log. Senarai pelupusan: Stok > Bahan Kimia > Tamat tempoh. Data juga boleh diubah terus dalam Google Sheet.",
   visitor:"Pelawat", member:"Ahli", chooseEnter:"Pilih cara anda masuk",
   visitorDesc:"Tiada PIN. Cari barang dan hantar permohonan pinjam", memberDesc:"PIN ahli (pelajar FYP / Pascasiswazah)", adminDesc:"PIN pentadbir. Urus makmal",
   status:"Status", manage:"Urus", qrShort:"Label QR", back:"Kembali", signOutBack:"Log keluar",
   pinTitleM:"Masukkan PIN ahli", pinTitleA:"Masukkan PIN pentadbir", askPin:"Dapatkan PIN daripada pentadbir makmal", enter:"Masuk",
   chemNote:"Untuk menggunakan bahan kimia, minta kebenaran daripada pentadbir atau ahli makmal pemilik bahan itu.",
-  take:"Ambil", mBorrowT:"Pinjaman ahli", mItems:"Barang yang diambil", mEmpty:"Senarai kosong. Tekan “Tambah” pada radas atau “Ambil” pada bahan kimia di tab Cari.",
+  take:"Ambil", mBorrowT:"Maklumat rekod", mItems:"Barang yang diambil", mEmpty:"Senarai kosong. Tekan “Tambah” pada radas atau “Guna” pada bahan kimia di tab Cari.",
   approvedBy:"Diluluskan oleh (penyelia)", chooseSup:"Pilih penyelia", retDate:"Tarikh pulang", purposeOpt:"Tujuan (pilihan)", phoneOpt:"No. telefon (pilihan)",
-  mNote:"Mohon kebenaran penyelia terlebih dahulu. Pentadbir boleh menyemak dengan mereka.", record:"Rekod pinjaman", recorded:"Pinjaman direkodkan!", recordedNote:"Pentadbir akan menandakan Dipulangkan apabila barang dikembalikan.", newBorrow:"Rekod baru",
+  mNote:"Mohon kebenaran penyelia terlebih dahulu. Pentadbir boleh menyemak dengan mereka.", record:"Simpan rekod", recorded:"Direkodkan!", recordedNote:"Radas: pentadbir akan menandakan Dipulangkan apabila dikembalikan. Bahan kimia: baki sudah dikemas kini.", newBorrow:"Rekod baru",
   err_need_approver:"Pilih penyelia yang meluluskan.", err_member_only:"Hanya untuk ahli makmal.", memberTag:"Ahli", apprBy:"Diluluskan oleh",
-  g7t:"Ahli makmal", g7:"Masuk sebagai Ahli dengan PIN ahli. Anda boleh melihat CAS dan tarikh luput, serta merekod pinjaman: minta kebenaran penyelia terlebih dahulu, kemudian pilih nama penyelia semasa merekod.",
+  g7t:"Ahli makmal", g7:"Masuk sebagai Ahli dengan PIN ahli. Minta kebenaran penyelia dahulu, kemudian rekod: “Tambah” untuk meminjam radas, “Guna” untuk merekod jumlah bahan kimia yang digunakan. Baki bahan kimia ditolak secara automatik. Amaran dipaparkan jika bahan sudah tamat tempoh.",
   updatedAt:"Data dikemas kini", qrLabels:"Cetak label QR", scanTitle:"Imbasan QR", soundOn:"Bunyi dihidupkan", soundOff:"Bunyi dimatikan", langName:"BM", otherLoc:"Tiada lokasi",
   shown:"dipaparkan", total:"jumlah", dates:"Tarikh", items:"Barang"
  },
  en:{
+  loadingT:"Loading data…", askApprove:"Approve this request?", askReject:"Reject this request?", askHandled:"Mark this report as handled?",
+  err_locked:"Too many wrong PINs. Try again in {n} minutes.", pinLeftT:"Wrong PIN. {n} tries left.", pinShortT:"Your admin PIN is short. Use at least 6 digits: Apps Script > Project Settings > Script properties > ADMIN_PIN.",
+  err_need_name:"Please enter a name.", err_need_email_m:"Please enter a valid email (for return reminders).", emailM:"Email (for return reminders)",
+  err_update_app:"Please close and reopen the app (new version).", err_not_found_item:"Chemical not found. Please reload the app.",
+  err_need_amount:"Enter the amount used: {name}", err_bad_unit:"The unit does not match the balance of {bal}: {name}", err_over_balance:"Only {bal} left: {name}. If that is wrong, ask the admin to correct the balance.", err_chem_expired:"{name} has expired.",
+  use:"Use", usedAmt:"Amount used", unitT:"Unit", chemUse:"Chemicals used", appBorrow:"Apparatus borrowed", balNow:"Balance", balNone:"Balance not recorded", expWarnT:"Expired chemical", expWarn:"{name} expired on {d}. Ask your supervisor before you use it.", expGo:"Add anyway",
+  usageT:"Usage", activity:"Activity", noUsage:"No usage recorded yet.", balArrow:"Balance", copyDisp:"Copy disposal list", csvDisp:"Download (CSV)", maxNote:"Maximum {n} days.",
   sub:"Inventory & Borrowing", search:"Search", places:"Locations", borrow:"Borrow", admin:"Admin",
   ph:"Search apparatus, chemicals, location…", apparatus:"Apparatus", chemicals:"Chemicals", all:"All",
   results:"results", more:"Show more", none:"Nothing found.", where:"Location", noloc:"Location not recorded",
@@ -316,7 +336,7 @@ const TX = {
   checkStatus:"Check request status", reqId:"Request ID (e.g. P-0001)", check:"Check", newReq:"New request",
   remove:"Remove", lend:"Borrow",
   err_need_name_phone:"Please enter your name and a valid phone number.", err_need_email:"Please enter a valid email address (for the approval email).", err_bad_dates:"Invalid dates (cannot be before today).",
-  err_too_long:"Borrow period is too long.", err_need_purpose:"Please enter a purpose.", err_no_items:"No items selected.",
+  err_too_long:"The loan is longer than the {n}-day limit.", err_need_purpose:"Please enter a purpose.", err_no_items:"No items selected.",
   err_not_enough:"Not enough quantity for one of the items.", err_item_not_borrowable:"One item cannot be borrowed.",
   err_too_many_open:"You already have 3 open requests. Please wait until they are settled.", err_not_found:"Not found. Check the ID and phone number.",
   err_need_id_phone:"Enter the ID and phone number.", err_admin_only:"Admin only.", err_server:"Server error. Try again.",
@@ -340,17 +360,17 @@ const TX = {
   g3t:"Borrow items", g3:"As a Visitor: tap + Add on an item, open the Borrow tab, fill in your details and dates, then Submit. You get a request ID. You can collect the items only after an administrator approves.",
   g4t:"Check request status", g4:"In the Status tab, enter your request ID and the same phone number to see the status: Pending, Approved, Rejected or Returned.",
   g5t:"Chemicals", g5:"Visitors can see the chemical list and where each chemical is kept. To use one, ask the admin or the lab member who owns it. Lab members also see CAS numbers and expiry dates.",
-  g6t:"For administrators", g6:"In the Admin section: approve or reject requests, mark items Returned, edit stock and locations, add items and print QR labels. Data can also be edited directly in the Google Sheet.",
+  g6t:"For administrators", g6:"In the Admin section: approve or reject requests, mark items Returned, see Overdue loans, edit stock and locations, add items and print QR labels. Chemical usage is in the Log tab. Disposal list: Stock > Chemicals > Expired. Data can also be edited directly in the Google Sheet.",
   visitor:"Visitor", member:"Member", chooseEnter:"Choose how you want to enter",
   visitorDesc:"No PIN needed. Search items and send a borrow request", memberDesc:"Member PIN (FYP / Postgraduate students)", adminDesc:"Admin PIN. Manage the lab",
   status:"Status", manage:"Manage", qrShort:"QR labels", back:"Back", signOutBack:"Sign out",
   pinTitleM:"Enter member PIN", pinTitleA:"Enter admin PIN", askPin:"Ask the lab admin for the PIN", enter:"Enter",
   chemNote:"To use a chemical, ask the admin or the lab member who owns it.",
-  take:"Take", mBorrowT:"Member borrow", mItems:"Items to take", mEmpty:"Your list is empty. Tap “Add” on apparatus or “Take” on a chemical in the Search tab.",
+  take:"Take", mBorrowT:"Record details", mItems:"Items to take", mEmpty:"Your list is empty. Tap “Add” on apparatus or “Use” on a chemical in the Search tab.",
   approvedBy:"Approved by (supervisor)", chooseSup:"Choose supervisor", retDate:"Return date", purposeOpt:"Purpose (optional)", phoneOpt:"Phone number (optional)",
-  mNote:"Ask the supervisor first. The admin can check with them.", record:"Record borrow", recorded:"Borrow recorded!", recordedNote:"The admin will mark it Returned when the items are back.", newBorrow:"New record",
+  mNote:"Ask the supervisor first. The admin can check with them.", record:"Save record", recorded:"Recorded!", recordedNote:"Apparatus: the admin marks it Returned when it is back. Chemicals: the balance is already updated.", newBorrow:"New record",
   err_need_approver:"Choose the supervisor who approved.", err_member_only:"Lab members only.", memberTag:"Member", apprBy:"Approved by",
-  g7t:"Lab members", g7:"Enter as Member with the member PIN. You can see CAS numbers and expiry dates, and record a borrow: ask a supervisor first, then choose their name when you record it.",
+  g7t:"Lab members", g7:"Enter as Member with the member PIN. Ask a supervisor first, then record it: “Add” to borrow apparatus, “Use” to record how much of a chemical you used. The chemical balance goes down automatically. You get a warning if a chemical has expired.",
   updatedAt:"Data updated", qrLabels:"Print QR labels", scanTitle:"QR scan", soundOn:"Sound on", soundOff:"Sound off", langName:"EN", otherLoc:"No location",
   shown:"shown", total:"total", dates:"Dates", items:"Items"
  }
@@ -366,16 +386,24 @@ const SS = {
 };
 
 /* ============================== state ============================== */
+const num0 = o => { Object.keys(o).forEach(k => { if(k.charAt(0) === 'C') delete o[k]; }); return o; };   // old lists counted chemicals as pieces
+const devId = () => {   // random id of this device, only used to limit wrong PIN tries
+  let d = LS.get('lab_dev', '');
+  if(!/^[a-z0-9]{16,40}$/.test(d)){ const a = new Uint8Array(16); crypto.getRandomValues(a); d = Array.from(a, x => ('0' + x.toString(16)).slice(-2)).join(''); LS.set('lab_dev', d); }
+  return d;
+};
 const S = {
   lang: LS.get('lab_lang', 'bm'), sound: LS.get('lab_sound', '1') === '1', theme: LS.get('lab_theme', ''),
   pin: SS.get('lab_pin', ''), role: 'public', data: null, offline: false, loading: true, error: '',
   sec: SS.get('lab_sec', ''), tab: 'search', kind: 'apparatus', q: '', cat: '', limit: 40,
-  mcart: JSON.parse(LS.get('lab_mcart', '{}') || '{}'), mdone: null, mform: { name: LS.get('lab_mname', ''), phone: LS.get('lab_mphone', ''), by: '', to: '', purpose: '' },
+  mcart: num0(JSON.parse(LS.get('lab_mcart', '{}') || '{}')), muse: JSON.parse(LS.get('lab_muse', '{}') || '{}'), mdone: null, seq: 0, usage: null, logTab: 'usage',
+  mform: { name: LS.get('lab_mname', ''), phone: LS.get('lab_mphone', ''), email: LS.get('lab_memail', ''), by: '', to: '', purpose: '' },
   cart: JSON.parse(LS.get('lab_cart', '{}') || '{}'), open: {}, done: null,
   adminTab: 'reqs', reqFilter: 'Pending', requests: null, reports: null, logRows: null, stockQ: '', stockKind: 'apparatus', stockFilter: 'all', stockLimit: 40,
   form: { name: LS.get('lab_name', ''), phone: LS.get('lab_phone', ''), email: '', aff: 'stud', ref: '', from: '', to: '', purpose: '' }
 };
 const t = k => (TX[S.lang] && TX[S.lang][k]) || TX.bm[k] || k;
+const fill = (str, o) => String(str).replace(/\{(\w+)\}/g, (m, k) => o[k] == null ? '' : o[k]);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = s => document.querySelector(s);
 
@@ -418,11 +446,12 @@ document.addEventListener('click', e => { if(e.target.closest('button')) blip();
 /* ============================== API ============================== */
 async function api(action, payload = {}, post = false){
   const body = Object.assign({ action, pin: S.pin }, payload);
+  if(body.pin) body.dev = devId();
   if(CONFIG.DEMO) return demoApi(action, body);
   if(!CONFIG.API_URL || CONFIG.API_URL.indexOf('__API') === 0) return { ok:false, error:'setup' };
   try{
     let res;
-    post = post || !!S.pin;
+    post = post || !!body.pin;
     if(post){
       res = await fetch(CONFIG.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body), redirect:'follow' });
     }else{
@@ -435,14 +464,14 @@ async function api(action, payload = {}, post = false){
 const errText = (r) => {
   const k = r && r.error, m = t('err_' + k);
   if(k === 'server') return t('err_server') + (r.message ? ' (' + r.message + ')' : '');
-  return m !== 'err_' + k ? m : (r && r.message) || t('err_server');
+  return m !== 'err_' + k ? fill(m, { n: r.minutes || r.max || '', name: r.name, bal: r.balance }) : (r && r.message) || t('err_server');
 };
 
 /* ============================== helpers ============================== */
 function toast(msg){
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
   $('#toastRoot').innerHTML = '';
-  $('#toastRoot').appendChild(el); setTimeout(() => el.remove(), 2600);
+  $('#toastRoot').appendChild(el); setTimeout(() => el.remove(), Math.max(2600, String(msg).length * 65));
 }
 const num = v => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
 const free = a => { const n = num(a.qty_num); return n === null ? 0 : Math.max(0, n - (Number(a.reserved) || 0)); };
@@ -454,8 +483,28 @@ function aStatus(a){
   if(o !== null && n < o) return 'kurang';
   return 'ada';
 }
-function addDays(iso, d){ const x = new Date(iso + 'T00:00:00'); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); }
-function todayISO(){ return (S.data && S.data.today) || new Date().toISOString().slice(0, 10); }
+function addDays(iso, d){ const x = new Date(iso + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }   // UTC on both sides, so no day is lost in Malaysia
+const localISO = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const maxDays = member => { const D = S.data || {}; return Number(member ? D.memberMaxDays || D.maxDays : D.maxDays) || 14; };
+/* amounts of chemicals, same rules as the server */
+const UNITS = { mg:['m', .001], g:['m', 1], gm:['m', 1], gram:['m', 1], grams:['m', 1], kg:['m', 1000], ul:['v', .001], '\u00b5l':['v', .001], '\u03bcl':['v', .001], ml:['v', 1], l:['v', 1000], litre:['v', 1000], litres:['v', 1000], liter:['v', 1000], liters:['v', 1000] };
+const unitOf = u => { u = String(u || '').toLowerCase().trim(); return Object.prototype.hasOwnProperty.call(UNITS, u) ? { kind: UNITS[u][0], f: UNITS[u][1] } : { kind: 'other:' + u, f: 1 }; };
+const parseAmt = v => { const m = String(v == null ? '' : v).trim().match(/^(\d+(?:\.\d+)?)\s*([A-Za-z\u00b5\u03bc]+)$/); return m ? { n: Number(m[1]), unit: m[2], u: unitOf(m[2]) } : null; };
+function unitChoices(c){
+  const b = parseAmt(c.balance) || parseAmt(c.size);
+  const M = ['g', 'mg', 'kg'], V = ['mL', 'L', '\u00b5L'];
+  if(!b) return V.concat(M);
+  return b.u.kind === 'm' ? M : b.u.kind === 'v' ? V : [b.unit];
+}
+function useProblem(c, u){   // '' when fine, otherwise the message to show
+  const f = (k, o) => fill(t(k), Object.assign({ name: c.name, bal: c.balance }, o));
+  const n = Number(u.amt); if(!(n > 0)) return f('err_need_amount');
+  const b = parseAmt(c.balance); if(!b) return '';
+  const x = unitOf(u.unit); if(x.kind !== b.u.kind) return f('err_bad_unit');
+  return n * x.f / b.u.f > b.n + 1e-9 ? f('err_over_balance') : '';
+}
+function todayISO(){ return (S.data && S.data.today) || localISO(); }
 function expState(c){
   const e = c.expiry;
   if(!e) return c.expiry_text ? 'text' : 'none';
@@ -493,7 +542,7 @@ function match(list, kind, q){
   });
   return out.sort((a, b) => a.s - b.s || norm(a.x.name).localeCompare(norm(b.x.name))).map(o => o.x);
 }
-function saveCart(){ LS.set('lab_cart', JSON.stringify(S.cart)); LS.set('lab_mcart', JSON.stringify(S.mcart)); }
+function saveCart(){ LS.set('lab_cart', JSON.stringify(S.cart)); LS.set('lab_mcart', JSON.stringify(S.mcart)); LS.set('lab_muse', JSON.stringify(S.muse)); }
 
 /* ============================== load ============================== */
 const PUB_CHEM = ['id', 'tab', 'name', 'formula', 'brand', 'owner', 'location', 'size', 'bottles', 'state'];
@@ -504,12 +553,18 @@ function pubData(r){
 const labName = () => CONFIG.LAB_NAMES[S.lang] || CONFIG.LAB_NAMES.bm;
 const badgeTotal = () => { const b = S.role === 'admin' && S.data && S.data.badges; return b ? (b.pending || 0) + (b.returns || 0) + (b.reports || 0) : 0; };
 async function load(){
+  const my = ++S.seq;
   S.loading = true; S.error = '';
   if(!S.data && !S.pin){   // show the last saved list instantly while the fresh data loads
     const c0 = LS.get('lab_cache', '');
     if(c0){ try{ const o = JSON.parse(c0); if(o && o.r && o.r.apparatus){ S.data = o.r; S.role = 'public'; S.loading = false; S.fromCache = true; chrome(); render(); S.loading = true; } }catch(e){} }
   }
-  const r = await api('list');
+  let r = await api('list');
+  if(my !== S.seq) return;                       // a newer load or a sign-in has finished meanwhile
+  if(S.pin && r && (r.error === 'locked' || (r.ok && r.role === 'public'))){   // the saved PIN is no longer accepted
+    S.pin = ''; SS.del('lab_pin');
+    if(!r.ok){ r = await api('list'); if(my !== S.seq) return; }
+  }
   if(r && r.ok){
     S.data = r; S.role = r.role; S.offline = false; S.fromCache = false;
     // the saved copy only ever holds the visitor-level data (no CAS / expiry / admin counts)
@@ -533,7 +588,7 @@ const NAV = {
   admin:   [['manage', 'gear', 'manage'], ['search', 'search', 'search'], ['places', 'pin', 'places'], ['qr', 'qr', 'qrShort']]
 };
 const curCart = () => S.sec === 'member' ? S.mcart : S.cart;
-const cartTotal = () => Object.values(curCart()).reduce((a, b) => a + b, 0);
+const cartTotal = () => Object.values(curCart()).reduce((a, b) => a + b, 0) + (S.sec === 'member' ? Object.keys(S.muse).length : 0);
 function chrome(){
   document.documentElement.lang = S.lang === 'bm' ? 'ms' : 'en';
   if(S.theme) document.documentElement.setAttribute('data-theme', S.theme); else document.documentElement.removeAttribute('data-theme');
@@ -559,7 +614,7 @@ function enterSec(sec){
   chrome(); render(); window.scrollTo(0, 0);
 }
 function backHome(){   // back to the main menu = sign out of Member / Admin
-  S.pin = ''; SS.del('lab_pin'); S.sec = ''; SS.del('lab_sec'); S.role = 'public'; S.requests = null; S.reports = null; S.logRows = null;
+  S.pin = ''; SS.del('lab_pin'); S.sec = ''; SS.del('lab_sec'); S.role = 'public'; S.requests = null; S.reports = null; S.logRows = null; S.usage = null;
   if(S.data) S.data = pubData(S.data);
   chrome(); render(); window.scrollTo(0, 0); load();
 }
@@ -597,12 +652,16 @@ $('#nav').onclick = e => { const b = e.target.closest('[data-nav]'); if(!b) retu
 function render(){
   const v = $('#view');
   if(!S.sec){ vHome(); return; }
-  if(S.loading && !S.data){ v.innerHTML = '<div class="empty">…</div>'; return; }
+  if(needPin()){   // the PIN screen does not wait for the data; keep what is being typed
+    const old = $('#pin'), typed = old ? old.value : '';
+    v.innerHTML = (CONFIG.DEMO ? '<div class="banner info">' + esc(t('demoNote')) + '</div>' : '') + (S.offline ? '<div class="banner warn">' + esc(t('offline')) + '</div>' : '') + '<div id="screen"></div>';
+    vPin(); if(typed) $('#pin').value = typed; return;
+  }
+  if(S.loading && !S.data){ v.innerHTML = '<div class="empty">' + esc(t('loadingT')) + '</div>'; return; }
   if(!S.data){ v.innerHTML = '<div class="banner bad">' + esc(S.error) + '</div>'; return; }
   let top = '';
   if(CONFIG.DEMO) top += '<div class="banner info">' + esc(t('demoNote')) + '</div>';
   if(S.offline) top += '<div class="banner warn">' + esc(t('offline')) + '</div>';
-  if(needPin()){ v.innerHTML = top + '<div id="screen"></div>'; vPin(); return; }
   const bar = (S.sec === 'member' || S.sec === 'admin') ? '<div class="sbar"><span class="pill">' + esc(S.sec === 'admin' ? t('roleAdmin') : t('roleMember')) +
     '</span><button class="btn sm ghost" id="out">' + esc(t('logout')) + '</button></div>' : '';
   v.innerHTML = top + bar + '<div id="screen"></div>';
@@ -625,10 +684,19 @@ function vPin(){
     '<input class="f" id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">' +
     '<button class="btn full ' + (m ? 'vio' : '') + '" id="go" style="margin-top:12px' + (m ? '' : ';background:linear-gradient(120deg,#DDA21F,#A9760C)') + '">' + esc(t('enter')) + '</button></div>';
   const go = async () => {
-    const pin = $('#pin').value.trim(); if(!pin) return;
-    const old = S.pin; S.pin = pin; const r = await api('list');
-    if(r && r.ok && (r.role === 'admin' || (m && r.role === 'member'))){ SS.set('lab_pin', pin); S.data = r; S.role = r.role; S.requests = null; chrome(); render(); }
-    else{ S.pin = old; toast(r && r.ok === false && r.error !== 'setup' ? errText(r) : t('badPin')); }
+    const pin = $('#pin').value.trim(); if(!pin || S.signing) return;
+    S.signing = true; $('#go').disabled = true; $('#go').textContent = '…';
+    const r = await api('list', { pin });
+    S.signing = false;
+    const okRole = r && r.ok && (r.role === 'admin' || (m && r.role === 'member'));
+    if(okRole && S.sec === (m ? 'member' : 'admin')){
+      S.seq++; S.loading = false; S.offline = false; S.loadedAt = Date.now();
+      S.pin = pin; SS.set('lab_pin', pin); S.data = r; S.role = r.role; S.requests = null; chrome(); render(); return;
+    }
+    const b = $('#go'); if(b){ b.disabled = false; b.textContent = t('enter'); }
+    if(okRole) return;
+    const i = $('#pin'); if(i) i.value = '';
+    toast(r && !r.ok ? errText(r) : r && r.pinLeft ? fill(t('pinLeftT'), { n: r.pinLeft }) : t('badPin'));
   };
   $('#go').onclick = go; $('#pin').onkeydown = e => { if(e.key === 'Enter') go(); };
   setTimeout(() => { const i = $('#pin'); if(i) i.focus(); }, 50);
@@ -683,26 +751,47 @@ function appCard(a){
     (canBorrow ? '<div class="row spread" style="margin-top:8px"><span class="meta">' + f + ' ' + esc(t('free')) + (inCart ? ' · ' + inCart + ' ' + esc(t('inCart')) : '') + '</span>' +
       '<button class="btn sm ' + (S.sec === 'member' ? 'vio' : 'teal') + '" data-add="' + esc(a.id) + '">+ ' + esc(t('add')) + '</button></div>' : '') + '</div>';
 }
-const chemMax = c => { const m = String(c.bottles || '').match(/\d+/); return m ? Math.max(Number(m[0]), 1) : 9; };
 function chemCard(c){
   const full = fullChem();
   const es = full ? expState(c) : 'none';
   const eb = { expired: ['expired', t('expired')], soon: ['soon', t('soon')], ok: ['ok', t('okx')], none: ['none', t('noexp')], text: ['none', c.expiry_text] }[es];
-  const inCart = S.mcart[c.id] || 0;
+  const inUse = !!S.muse[c.id];
   return '<div class="card chem"><div class="row spread"><h3>' + esc(c.name) + '</h3>' + (full ? '<span class="b ' + eb[0] + '">' + esc(eb[1]) + '</span>' : '') + '</div>' +
     '<div class="meta">' + esc([c.formula, full && c.cas && 'CAS ' + c.cas, c.brand].filter(Boolean).join(' · ')) + '</div><div class="sp"></div>' +
     '<div class="row">' + locPill(c.location) + (c.owner ? '<span class="pill own">' + esc(t('owner')) + ': ' + esc(c.owner) + '</span>' : '') + (c.state ? '<span class="pill">' + esc(c.state) + '</span>' : '') + '</div>' +
     '<div class="meta" style="margin-top:6px">' + esc(t('size')) + ': ' + esc(c.size || '–') + ' · ' + esc(t('bottles')) + ': ' + esc(c.bottles || '–') +
     (full && c.balance ? ' · ' + esc(t('balance')) + ': ' + esc(c.balance) : '') + (full && c.expiry ? ' · ' + esc(t('expiry')) + ': ' + esc(c.expiry) : '') + '</div>' +
     (full && c.notes ? '<div class="meta">' + esc(c.notes) + '</div>' : '') +
-    (S.sec === 'member' ? '<div class="row spread" style="margin-top:8px"><span class="meta">' + (inCart ? inCart + ' ' + esc(t('inCart')) : '') + '</span><button class="btn sm vio" data-add="' + esc(c.id) + '">+ ' + esc(t('take')) + '</button></div>' : '') + '</div>';
+    (S.sec === 'member' ? '<div class="row spread" style="margin-top:8px"><span class="meta">' + (inUse ? '✓ ' + esc(t('inCart')) : '') + '</span><button class="btn sm vio" data-add="' + esc(c.id) + '">+ ' + esc(t('use')) + '</button></div>' : '') + '</div>';
 }
-function addToCart(id){
-  const cart = curCart(), isC = id.charAt(0) === 'C';
-  const x = isC ? S.data.chemicals.find(c => c.id === id) : S.data.apparatus.find(a => a.id === id); if(!x) return;
-  const cur = cart[id] || 0, max = isC ? chemMax(x) : free(x);
-  if(cur >= max){ toast(t('err_not_enough')); return; }
+async function addToCart(id){
+  if(id.charAt(0) === 'C'){
+    const c = S.data.chemicals.find(z => z.id === id); if(!c || S.muse[id]) { if(c) toast(t('inCart')); return; }
+    const exp = expState(c) === 'expired';
+    if(exp && !(await ask({ title: '⚠️ ' + t('expWarnT'), msg: fill(t('expWarn'), { name: c.name, d: c.expiry }), ok: t('expGo'), bad: true }))) return;
+    S.muse[id] = { amt: '', unit: unitChoices(c)[0], exp }; saveCart(); chrome(); results(); toast('+ ' + c.name); return;
+  }
+  const cart = curCart(), x = S.data.apparatus.find(a => a.id === id); if(!x) return;
+  const cur = cart[id] || 0;
+  if(cur >= free(x)){ toast(t('err_not_enough')); return; }
   cart[id] = cur + 1; saveCart(); chrome(); results(); toast('+1 ' + x.name);
+}
+
+/* ============================== question box (Cancel really cancels) ============================== */
+function ask(o){   // -> null when cancelled, otherwise { note }
+  return new Promise(done => {
+    const root = $('#modalRoot');
+    root.innerHTML = '<div class="modal mid" id="askM"><div class="sheet ask" role="dialog" aria-modal="true"><h2>' + esc(o.title) + '</h2>' + (o.msg ? '<p>' + esc(o.msg) + '</p>' : '') +
+      (o.note ? '<label>' + esc(t('note')) + '</label><input class="f" id="askN" maxlength="200">' : '') +
+      '<div class="row" style="margin-top:14px"><button class="btn ghost" id="askX" style="flex:1">' + esc(t('cancel')) + '</button><button class="btn ' + (o.bad ? 'bad' : '') + '" id="askOk" style="flex:1' + (o.bad ? '' : ';background:linear-gradient(120deg,#35C2A6,var(--teal))') + '">' + esc(o.ok) + '</button></div></div></div>';
+    const key = e => { if(e.key === 'Escape') end(null); };
+    const end = v => { document.removeEventListener('keydown', key); root.innerHTML = ''; done(v); };
+    document.addEventListener('keydown', key);
+    $('#askX').onclick = () => end(null);
+    $('#askM').onclick = e => { if(e.target.id === 'askM') end(null); };
+    $('#askOk').onclick = () => end({ note: o.note ? $('#askN').value.trim() : '' });
+    (o.note ? $('#askN') : $('#askX')).focus();
+  });
 }
 
 /* ============================== LOCATIONS ============================== */
@@ -731,7 +820,7 @@ function vPlaces(){
 /* ============================== BORROW ============================== */
 function vBorrow(){
   const D = S.data, el = $('#screen'), F = S.form;
-  if(!F.from){ F.from = todayISO(); F.to = addDays(F.from, D.maxDays || 14); }
+  if(!F.from){ F.from = todayISO(); F.to = addDays(F.from, maxDays()); }
   if(S.done){
     el.innerHTML = '<div class="card" style="text-align:center"><h2 style="margin:4px 0">✅ ' + esc(t('sent')) + '</h2><div class="meta">' + esc(t('saveId')) +
       '</div><div class="big" style="margin:8px 0">' + esc(S.done) + '</div><div class="banner info">' + esc(t('needApproval')) +
@@ -757,7 +846,8 @@ function vBorrow(){
       [['stud', t('affStud')], ['staff', t('affStaff')], ['out', t('affOut')]].map(([v, l]) => '<option value="' + v + '"' + (F.aff === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
       '<label>' + esc(t('ref')) + (F.aff === 'out' ? ' *' : '') + '</label><input class="f" id="f_ref" maxlength="80" value="' + esc(F.ref) + '">' +
       '<div class="two"><div><label>' + esc(t('from')) + '</label><input class="f" type="date" id="f_from" min="' + todayISO() + '" value="' + esc(F.from) + '"></div>' +
-      '<div><label>' + esc(t('to')) + '</label><input class="f" type="date" id="f_to" min="' + todayISO() + '" value="' + esc(F.to) + '"></div></div>' +
+      '<div><label>' + esc(t('to')) + '</label><input class="f" type="date" id="f_to" min="' + esc(F.from) + '" max="' + addDays(F.from, maxDays()) + '" value="' + esc(F.to) + '"></div></div>' +
+      '<div class="meta" style="margin-top:4px">' + esc(fill(t('maxNote'), { n: maxDays() })) + '</div>' +
       '<label>' + esc(t('purpose')) + '</label><textarea class="f" id="f_purpose" maxlength="300">' + esc(F.purpose) + '</textarea>' +
       '<input class="hp" id="f_web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div class="banner info" style="margin:12px 0 10px">' + esc(t('needApproval')) + '</div>' +
@@ -771,6 +861,10 @@ function vBorrow(){
   };
   const bind = (id, k) => { const n = $('#' + id); if(n) n.oninput = () => { F[k] = n.value; }; };
   bind('f_name', 'name'); bind('f_phone', 'phone'); bind('f_email', 'email'); bind('f_ref', 'ref'); bind('f_from', 'from'); bind('f_to', 'to'); bind('f_purpose', 'purpose');
+  const fr = $('#f_from'); if(fr) fr.onchange = () => {   // keep the return date inside the limit
+    if(!fr.value) return; const to = $('#f_to'), mx = addDays(fr.value, maxDays());
+    to.min = fr.value; to.max = mx; if(F.to < fr.value || F.to > mx){ F.to = mx; to.value = mx; }
+  };
   const aff = $('#f_aff'); if(aff) aff.onchange = () => { F.aff = aff.value; vBorrow(); };
   const send = $('#send'); if(send) send.onclick = submitRequest;
 }
@@ -780,6 +874,7 @@ function vStatus(){
 async function submitRequest(){
   const D = S.data, F = S.form, btn = $('#send');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.trim())){ toast(t('err_need_email')); const e = $('#f_email'); if(e) e.focus(); return; }
+  if(F.from && F.to && daysBetween(F.from, F.to) > maxDays()){ toast(fill(t('err_too_long'), { n: maxDays() })); return; }
   if(F.aff === 'out' && !F.ref.trim()){ toast(t('err_ref')); return; }
   const affName = { stud: t('affStud'), staff: t('affStaff'), out: t('affOut') }[F.aff];
   btn.disabled = true; btn.textContent = t('sending');
@@ -812,57 +907,67 @@ function bindStatus(){
 
 /* ============================== MEMBER BORROW ============================== */
 function mItems(){
-  const D = S.data;
-  return Object.keys(S.mcart).map(id => {
-    const isC = id.charAt(0) === 'C';
-    const x = isC ? D.chemicals.find(c => c.id === id) : D.apparatus.find(a => a.id === id);
-    return x ? { id, isC, x, max: isC ? chemMax(x) : free(x) } : null;
-  }).filter(Boolean);
+  return Object.keys(S.mcart).map(id => { const x = S.data.apparatus.find(a => a.id === id); return x ? { id, x, max: free(x) } : null; }).filter(Boolean);
+}
+function mUses(){
+  return Object.keys(S.muse).map(id => { const c = S.data.chemicals.find(z => z.id === id); return c ? { id, c, u: S.muse[id] } : null; }).filter(Boolean);
 }
 function vMBorrow(){
-  const D = S.data, el = $('#screen'), F = S.mform;
-  if(!F.to) F.to = addDays(todayISO(), D.maxDays || 14);
+  const el = $('#screen'), F = S.mform, mx = maxDays(true);
+  if(!F.to) F.to = addDays(todayISO(), mx);
   if(S.mdone){
-    el.innerHTML = '<div class="card" style="text-align:center"><h2 style="margin:4px 0">✅ ' + esc(t('recorded')) + '</h2><div class="big" style="margin:8px 0">' + esc(S.mdone) +
+    el.innerHTML = '<div class="card" style="text-align:center"><h2 style="margin:4px 0">✅ ' + esc(t('recorded')) + '</h2><div class="big" style="margin:8px 0">' + S.mdone.map(esc).join('<br>') +
       '</div><div class="banner info">' + esc(t('recordedNote')) + '</div><button class="btn vio full" id="newM">' + esc(t('newBorrow')) + '</button></div>';
     $('#newM').onclick = () => { S.mdone = null; vMBorrow(); };
     return;
   }
-  const list = mItems();
-  if(!list.length){ el.innerHTML = '<div class="card empty">' + esc(t('mEmpty')) + '</div>'; return; }
+  const list = mItems(), uses = mUses();
+  if(!list.length && !uses.length){ el.innerHTML = '<div class="card empty">' + esc(t('mEmpty')) + '</div>'; return; }
   const sn = s => (S.lang === 'en' ? s.en : s.bm) || s.bm || s.en;
-  el.innerHTML = '<h3 class="sec">' + esc(t('mItems')) + '</h3>' + list.map(o =>
-    '<div class="card ' + (o.isC ? 'chem' : 'app') + '"><div class="row spread"><div><b>' + esc(o.x.name) + '</b><div class="meta">' + esc(o.x.location || t('noloc')) + (o.isC ? '' : ' · ' + free(o.x) + ' ' + esc(t('free'))) +
-    '</div></div><div class="step"><button data-dec="' + o.id + '">−</button><span>' + S.mcart[o.id] + '</span><button data-inc="' + o.id + '">+</button></div></div></div>').join('') +
+  el.innerHTML = (list.length ? '<h3 class="sec">' + esc(t('appBorrow')) + '</h3>' + list.map(o =>
+    '<div class="card app"><div class="row spread"><div><b>' + esc(o.x.name) + '</b><div class="meta">' + esc(o.x.location || t('noloc')) + ' · ' + free(o.x) + ' ' + esc(t('free')) +
+    '</div></div><div class="step"><button data-dec="' + o.id + '">−</button><span>' + S.mcart[o.id] + '</span><button data-inc="' + o.id + '">+</button></div></div></div>').join('') : '') +
+    (uses.length ? '<h3 class="sec">' + esc(t('chemUse')) + '</h3>' + uses.map(o =>
+    '<div class="card chem"><b>' + esc(o.c.name) + '</b>' + (o.u.exp ? ' <span class="b expired">' + esc(t('expired')) + '</span>' : '') + '<div class="meta">' + esc(o.c.location || t('noloc')) + ' · ' + (o.c.balance ? esc(t('balNow')) + ': <b>' + esc(o.c.balance) + '</b>' : esc(t('balNone'))) +
+    '</div><div class="amt"><input class="f" data-amt="' + o.id + '" type="number" inputmode="decimal" min="0" step="any" placeholder="' + esc(t('usedAmt')) + '" aria-label="' + esc(t('usedAmt')) + '" value="' + esc(o.u.amt) + '">' +
+    '<select class="f" data-unit="' + o.id + '" aria-label="' + esc(t('unitT')) + '">' + unitChoices(o.c).map(u => '<option' + (u === o.u.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select>' +
+    '<button class="rm" data-rm="' + o.id + '" aria-label="' + esc(t('remove')) + '">✕</button></div></div>').join('') : '') +
     '<h3 class="sec">' + esc(t('mBorrowT')) + '</h3><div class="card">' +
     '<label>' + esc(t('name')) + '</label><input class="f" id="m_name" maxlength="80" autocomplete="name" value="' + esc(F.name) + '">' +
+    '<label>' + esc(t('emailM')) + '</label><input class="f" id="m_email" type="email" maxlength="80" inputmode="email" autocomplete="email" value="' + esc(F.email) + '">' +
     '<label>' + esc(t('phoneOpt')) + '</label><input class="f" id="m_phone" maxlength="25" inputmode="tel" value="' + esc(F.phone) + '">' +
     '<label>' + esc(t('approvedBy')) + ' *</label><select class="f" id="m_by"><option value="">' + esc(t('chooseSup')) + '</option>' +
     (CONFIG.SUPERVISORS || []).map(s => '<option value="' + esc(s.bm) + '"' + (F.by === s.bm ? ' selected' : '') + '>' + esc(sn(s)) + '</option>').join('') + '</select>' +
-    '<label>' + esc(t('retDate')) + '</label><input class="f" type="date" id="m_to" min="' + todayISO() + '" value="' + esc(F.to) + '">' +
+    (list.length ? '<label>' + esc(t('retDate')) + '</label><input class="f" type="date" id="m_to" min="' + todayISO() + '" max="' + addDays(todayISO(), mx) + '" value="' + esc(F.to) + '"><div class="meta" style="margin-top:4px">' + esc(fill(t('maxNote'), { n: mx })) + '</div>' : '') +
     '<label>' + esc(t('purposeOpt')) + '</label><textarea class="f" id="m_purpose" maxlength="300">' + esc(F.purpose) + '</textarea>' +
     '<div class="banner warn" style="margin:12px 0 10px">' + esc(t('mNote')) + '</div>' +
     '<button class="btn vio full" id="mgo">' + esc(t('record')) + '</button></div>';
   el.onclick = e => {
-    const d = e.target.closest('[data-dec]'), i = e.target.closest('[data-inc]');
+    const d = e.target.closest('[data-dec]'), i = e.target.closest('[data-inc]'), r = e.target.closest('[data-rm]');
     if(d){ const id = d.dataset.dec; S.mcart[id]--; if(S.mcart[id] <= 0) delete S.mcart[id]; saveCart(); chrome(); vMBorrow(); }
     if(i){ const id = i.dataset.inc, o = mItems().find(z => z.id === id); if(o && S.mcart[id] < o.max){ S.mcart[id]++; saveCart(); chrome(); vMBorrow(); } else toast(t('err_not_enough')); }
+    if(r){ delete S.muse[r.dataset.rm]; saveCart(); chrome(); vMBorrow(); }
   };
+  el.querySelectorAll('[data-amt]').forEach(n => n.oninput = () => { S.muse[n.dataset.amt].amt = n.value; saveCart(); });
+  el.querySelectorAll('[data-unit]').forEach(n => { S.muse[n.dataset.unit].unit = n.value; n.onchange = () => { S.muse[n.dataset.unit].unit = n.value; saveCart(); }; });
   const bind = (id, k) => { const n = $('#' + id); if(n) n.oninput = () => { F[k] = n.value; }; };
-  bind('m_name', 'name'); bind('m_phone', 'phone'); bind('m_to', 'to'); bind('m_purpose', 'purpose');
+  bind('m_name', 'name'); bind('m_email', 'email'); bind('m_phone', 'phone'); bind('m_to', 'to'); bind('m_purpose', 'purpose');
   $('#m_by').onchange = e => { F.by = e.target.value; };
   $('#mgo').onclick = submitMember;
 }
 async function submitMember(){
-  const F = S.mform, btn = $('#mgo');
-  if(!F.name.trim()){ toast(t('err_need_name_phone')); return; }
+  const F = S.mform, btn = $('#mgo'), list = mItems(), uses = mUses(), mx = maxDays(true);
+  for(const o of uses){ const p = useProblem(o.c, o.u); if(p){ toast(p); const n = document.querySelector('[data-amt="' + o.id + '"]'); if(n) n.focus(); return; } }
+  if(!F.name.trim()){ toast(t('err_need_name')); $('#m_name').focus(); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.trim())){ toast(t('err_need_email_m')); $('#m_email').focus(); return; }
   if(!F.by){ toast(t('err_need_approver')); return; }
+  if(list.length && daysBetween(todayISO(), F.to) > mx){ toast(fill(t('err_too_long'), { n: mx })); return; }
   btn.disabled = true; btn.textContent = t('sending');
-  const items = Object.keys(S.mcart).map(id => ({ id, qty: S.mcart[id] }));
-  const r = await api('memberBorrow', { name: F.name, phone: F.phone, approved_by: F.by, date_to: F.to, purpose: F.purpose, items }, true);
+  const r = await api('memberBorrow', { name: F.name, phone: F.phone, email: F.email.trim(), approved_by: F.by, date_to: list.length ? F.to : '', purpose: F.purpose,
+    items: list.map(o => ({ id: o.id, qty: S.mcart[o.id] })), uses: uses.map(o => ({ id: o.id, amount: Number(o.u.amt), unit: o.u.unit, expired_ok: !!o.u.exp })) }, true);
   if(r && r.ok){
-    LS.set('lab_mname', F.name); LS.set('lab_mphone', F.phone);
-    S.mcart = {}; saveCart(); S.mdone = r.id; F.purpose = ''; F.by = ''; chrome(); load();
+    LS.set('lab_mname', F.name); LS.set('lab_mphone', F.phone); LS.set('lab_memail', F.email.trim());
+    S.mcart = {}; S.muse = {}; saveCart(); S.mdone = [r.id].concat(r.useIds || []).filter(Boolean); F.purpose = ''; F.by = ''; F.to = ''; chrome(); load();
   }else{ btn.disabled = false; btn.textContent = t('record'); toast(errText(r)); }
 }
 
@@ -872,7 +977,7 @@ function vAdmin(){
   const bg = (S.data && S.data.badges) || {};
   const bn = { reqs: (bg.pending || 0) + (bg.returns || 0), reports: bg.reports || 0 };
   el.innerHTML = '<div class="seg">' + [['reqs', t('reqs')], ['reports', t('reports')], ['stock', t('stock')], ['log', t('log')]].map(([k, l]) =>
-    '<button data-at="' + k + '" class="' + (S.adminTab === k ? 'on' : '') + '">' + esc(l) + (bn[k] ? '<i class="bdg">' + bn[k] + '</i>' : '') + '</button>').join('') + '</div><div id="adm"></div>';
+    '<button data-at="' + k + '" class="' + (S.adminTab === k ? 'on' : '') + '">' + esc(l) + (bn[k] ? '<i class="bdg">' + bn[k] + '</i>' : '') + '</button>').join('') + '</div>' + (S.data && S.data.pinShort ? '<div class="banner warn">🔒 ' + esc(t('pinShortT')) + '</div>' : '') + '<div id="adm"></div>';
   el.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { S.adminTab = b.dataset.at; vAdmin(); });
   ({ reqs: admReqs, reports: admReports, stock: admStock, log: admLog }[S.adminTab])();
 }
@@ -883,11 +988,10 @@ async function admReqs(){
   const isOver = q => q.status === 'Approved' && q.date_to < td;
   const counts = {}; S.requests.forEach(q => { counts[q.status] = (counts[q.status] || 0) + 1; });
   const over = S.requests.filter(isOver).length;
-  const fl = ['Pending', 'Approved', 'Returned', 'Rejected', 'all'];
-  let list = S.requests.filter(q => S.reqFilter === 'all' || q.status === S.reqFilter);
+  const fl = ['Pending'].concat(over || S.reqFilter === 'overdue' ? ['overdue'] : [], ['Approved', 'Returned', 'Rejected', 'all']); counts.overdue = over;
+  let list = S.requests.filter(q => S.reqFilter === 'all' || (S.reqFilter === 'overdue' ? isOver(q) : q.status === S.reqFilter));
   box.innerHTML = '<div class="chips">' + fl.map(f => '<button class="chip ' + (S.reqFilter === f ? 'on' : '') + '" data-rf="' + f + '">' +
     esc(f === 'all' ? t('all') : t(f)) + (f !== 'all' ? ' (' + (counts[f] || 0) + ')' : '') + '</button>').join('') + '</div>' +
-    (over ? '<div class="banner bad">' + over + ' ' + esc(t('overdue')) + '</div>' : '') +
     (list.length ? list.map(q => {
       let items = []; try{ items = JSON.parse(q.items_json || '[]'); }catch(e){}
       return '<div class="card req"><div class="row spread"><b>' + esc(q.id) + ' · ' + esc(q.name) + '</b><span class="b ' + (isOver(q) ? 'overdue' : q.status.toLowerCase()) + '">' +
@@ -906,7 +1010,11 @@ async function admReqs(){
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
     const [id, st] = b.dataset.d.split('|');
     let note = '';
-    if(st !== 'Returned'){ note = prompt(t('note')) || ''; }
+    if(st !== 'Returned'){
+      const q = S.requests.find(z => z.id === id) || {};
+      const a = await ask({ title: t(st === 'Approved' ? 'askApprove' : 'askReject'), msg: id + ' · ' + (q.name || ''), note: true, ok: t(st === 'Approved' ? 'approve' : 'reject'), bad: st === 'Rejected' });
+      if(!a) return; note = a.note;
+    }
     const r = await api('decide', { id, status: st, note }, true);
     if(r.ok){ toast(t('saved')); S.requests = null; await load(); } else toast(errText(r));
   });
@@ -922,8 +1030,8 @@ async function admReports(){
     (x.admin_note ? '<div class="meta">“' + esc(x.admin_note) + '”</div>' : '') +
     (x.status === 'New' ? '<div class="row" style="margin-top:8px"><button class="btn sm" data-rd="' + esc(x.id) + '">' + esc(t('markDone')) + '</button></div>' : '') + '</div>').join('') : '<div class="empty">' + esc(t('noReports')) + '</div>';
   box.querySelectorAll('[data-rd]').forEach(b => b.onclick = async () => {
-    const note = prompt(t('note')) || '';
-    const r = await api('reportDone', { id: b.dataset.rd, note }, true);
+    const a = await ask({ title: t('askHandled'), msg: b.dataset.rd, note: true, ok: t('markDone') }); if(!a) return;
+    const r = await api('reportDone', { id: b.dataset.rd, note: a.note }, true);
     if(r.ok){ toast(t('saved')); S.reports = null; await load(); } else toast(errText(r));
   });
 }
@@ -948,6 +1056,7 @@ function admStock(){
     '<div class="row" style="margin-bottom:8px"><div class="search" style="flex:1;margin:0">' + IC.search + '<input id="sq" type="search" placeholder="' + esc(t('ph')) + '" value="' + esc(S.stockQ) + '"></div>' +
     '<button class="btn vio" id="addNew">+ ' + esc(t('addItem')) + '</button></div>' +
     (K === 'apparatus' && f === 'low' ? '<button class="btn ghost full" id="copyRe" style="margin-bottom:10px">' + esc(t('copyReorder')) + '</button>' : '') +
+    (K === 'chemical' && f === 'expired' && list.length ? '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="dCopy" style="flex:1">' + esc(t('copyDisp')) + '</button><button class="btn ghost" id="dCsv" style="flex:1">' + esc(t('csvDisp')) + '</button></div>' : '') +
     '<div class="count">' + list.length + ' ' + esc(t('results')) + '</div><div id="sl"></div>';
   const drawList = () => {
     const sl = $('#sl');
@@ -962,6 +1071,17 @@ function admStock(){
   box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { S.stockFilter = b.dataset.sf; S.stockLimit = 40; admStock(); });
   $('#sq').oninput = e => { S.stockQ = e.target.value; clearTimeout(admStock._t); admStock._t = setTimeout(() => { const v = e.target.value; admStock(); const n = $('#sq'); n.focus(); n.setSelectionRange(v.length, v.length); }, 250); };
   $('#addNew').onclick = () => editItem(K, null);
+  if($('#dCopy')) $('#dCopy').onclick = async () => {
+    const txt = list.map((x, i) => (i + 1) + '. ' + x.name + [x.cas && ' (CAS ' + x.cas + ')', x.brand && ' - ' + x.brand].filter(Boolean).join('') + ' - ' + (x.bottles || '?') + ', ' + (x.size || '?') + ', ' + t('balance') + ': ' + (x.balance || '?') + ', ' + t('expiry') + ': ' + x.expiry + ', ' + t('owner') + ': ' + (x.owner || '?') + ', ' + (x.location || t('noloc'))).join('\n');
+    try{ await navigator.clipboard.writeText(txt); toast(t('copied')); }catch(e){ prompt('Copy:', txt); }
+  };
+  if($('#dCsv')) $('#dCsv').onclick = () => {
+    const cols = ['id', 'name', 'cas', 'brand', 'size', 'bottles', 'balance', 'expiry', 'owner', 'location', 'state'];
+    const q = v => { v = String(v == null ? '' : v); if(/^[=+@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + [cols].concat(list.map(x => cols.map(k => x[k]))).map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+    a.download = 'disposal-list-' + todayISO() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
   const cr = $('#copyRe'); if(cr) cr.onclick = async () => {
     const txt = list.map(x => '- ' + x.name + (x.brand ? ' (' + x.brand + ')' : '') + ' — ' + t('now') + ': ' + (x.qty_now || 0) + ' / ' + t('orig') + ': ' + (x.qty_original || '?')).join('\n');
     try{ await navigator.clipboard.writeText(txt); toast(t('copied')); }catch(e){ prompt('Copy:', txt); }
@@ -993,8 +1113,18 @@ function editItem(kind, id){
   };
 }
 async function admLog(){
-  const box = $('#adm'); box.innerHTML = '<div class="empty">…</div>';
-  const r = await api('log'); if(!r.ok){ box.innerHTML = '<div class="banner bad">' + esc(errText(r)) + '</div>'; return; }
+  const top = $('#adm');
+  top.innerHTML = '<div class="seg">' + [['usage', 'usageT'], ['log', 'activity']].map(([k, l]) => '<button data-lt="' + k + '" class="' + (S.logTab === k ? 'on' : '') + '">' + esc(t(l)) + '</button>').join('') + '</div><div id="lg"><div class="empty">…</div></div>';
+  top.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { S.logTab = b.dataset.lt; admLog(); });
+  const want = S.logTab, r = await api(want), box = $('#lg'); if(!box || S.logTab !== want) return;
+  if(!r.ok){ box.innerHTML = '<div class="banner bad">' + esc(errText(r)) + '</div>'; return; }
+  if(want === 'usage'){
+    box.innerHTML = r.usage.length ? r.usage.map(u => '<div class="card chem"><div class="row spread"><b>' + esc(u.chemical) + '</b><span class="pill">' + esc(u.amount) + ' ' + esc(u.unit) + '</span></div>' +
+      '<div class="meta">' + esc(u.id) + ' · ' + esc(u.date) + ' · ' + esc(u.name) + (u.expired ? ' · <span class="b expired">' + esc(t('expired')) + '</span>' : '') + '</div>' +
+      '<div class="meta">' + (u.balance_after ? esc(t('balArrow')) + ': ' + esc(u.balance_before) + ' → <b>' + esc(u.balance_after) + '</b>' : esc(t('balNone'))) + '</div>' +
+      '<div class="meta">' + esc(t('apprBy')) + ': ' + esc(u.approved_by) + (u.purpose ? ' · ' + esc(u.purpose) : '') + '</div></div>').join('') : '<div class="empty">' + esc(t('noUsage')) + '</div>';
+    return;
+  }
   box.innerHTML = r.log.length ? r.log.map(l => '<div class="card"><div class="meta">' + esc(l.time) + ' · ' + esc(l.who) + ' · ' + esc(l.action) + '</div>' + esc(l.detail) + '</div>').join('') : '<div class="empty">–</div>';
 }
 
@@ -1008,8 +1138,12 @@ function demoApi(action, b){
   ], log: [] }; }
   if(!st.reports) st.reports = [];
   const save = () => LS.set('lab_demo', JSON.stringify(st));
-  const role = b.pin === '1234' ? 'admin' : b.pin === '5678' ? 'member' : 'public';
-  const today = new Date().toISOString().slice(0, 10);
+  let role = b.pin === '1234' ? 'admin' : b.pin === '5678' ? 'member' : 'public', wrong = null;
+  if(b.pin){
+    if((demoApi.bad || 0) >= 5) return Promise.resolve({ ok: false, error: 'locked', minutes: 15 });
+    if(role === 'public'){ demoApi.bad = (demoApi.bad || 0) + 1; if(demoApi.bad >= 5) return Promise.resolve({ ok: false, error: 'locked', minutes: 15 }); wrong = { pinWrong: true, pinLeft: 5 - demoApi.bad }; } else demoApi.bad = 0;
+  }
+  const today = localISO();
   const reserved = () => { const r = {}; st.requests.filter(q => q.status === 'Approved').forEach(q => JSON.parse(q.items_json).forEach(i => { r[i.id] = (r[i.id] || 0) + i.qty; })); return r; };
   const ok = o => Promise.resolve(Object.assign({ ok: true }, o));
   const bad = (e, o) => Promise.resolve(Object.assign({ ok: false, error: e }, o));
@@ -1017,7 +1151,7 @@ function demoApi(action, b){
   st.apparatus.forEach(a => { const n = pq(a.qty_now), o = pq(a.qty_original); a.qty_num = n.n; a.qty_orig_num = o.n; a.unit = n.unit || o.unit; });
   if(action === 'list'){
     const res = reserved();
-    return ok({ role, lab: 'Makmal Penyelidikan Sains FST 2.3', maxDays: 14, today,
+    return ok({ ...wrong, role, lab: 'Makmal Penyelidikan Sains FST 2.3', maxDays: 14, memberMaxDays: 14, today,
       apparatus: st.apparatus.map(a => Object.assign({}, a, { reserved: res[a.id] || 0 })),
       chemicals: role === 'public' ? st.chemicals.map(c => { const x = {}; PUB_CHEM.forEach(k => { x[k] = c[k] == null ? '' : c[k]; }); return x; }) : st.chemicals, chemicalsHidden: false,
       badges: role === 'admin' ? { pending: st.requests.filter(q => q.status === 'Pending').length, returns: st.requests.filter(q => q.status === 'Approved' && q.return_reported).length, reports: st.reports.filter(x => x.status === 'New').length } : undefined });
@@ -1028,6 +1162,7 @@ function demoApi(action, b){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.email || '').trim())) return bad('need_email');
     if(!b.purpose) return bad('need_purpose');
     if(!b.date_from || b.date_from < today || b.date_to < b.date_from) return bad('bad_dates');
+    if(daysBetween(b.date_from, b.date_to) > 14) return bad('too_long', { max: 14 });
     for(const w of (b.items || [])){
       const a = st.apparatus.find(x => x.id === w.id); const f = a ? (Number(a.qty_num) || 0) - (res[a.id] || 0) : 0;
       if(!a || a.borrowable !== 'Ya') return bad('item_not_borrowable');
@@ -1046,28 +1181,34 @@ function demoApi(action, b){
   }
   if(action === 'memberBorrow'){
     if(role === 'public') return bad('member_only');
-    if(!b.name) return bad('need_name_phone');
+    if(!b.name) return bad('need_name'); if(!b.email) return bad('need_email_m');
     if(!b.approved_by) return bad('need_approver');
-    if(!b.date_to || b.date_to < today) return bad('bad_dates');
-    const res = reserved(), items = [], text = [];
-    for(const w of (b.items || [])){
-      if(String(w.id).charAt(0) === 'C'){
-        const c = st.chemicals.find(x => x.id === w.id); if(!c) return bad('not_found');
-        const m = String(c.bottles || '').match(/\d+/), mx = (m ? Math.max(Number(m[0]), 1) : 9) - (res[c.id] || 0);
-        if(w.qty < 1 || w.qty > mx) return bad('not_enough');
-        items.push({ id: c.id, name: c.name, qty: w.qty, kind: 'chemical' }); text.push(c.name + ' x' + w.qty);
-      }else{
-        const a = st.apparatus.find(x => x.id === w.id); const f = a ? (Number(a.qty_num) || 0) - (res[a.id] || 0) : 0;
-        if(!a || a.borrowable !== 'Ya') return bad('item_not_borrowable');
-        if(w.qty < 1 || w.qty > f) return bad('not_enough');
-        items.push({ id: a.id, name: a.name, qty: w.qty }); text.push(a.name + ' x' + w.qty);
-      }
+    const res = reserved(), items = [], text = [], useIds = [], plan = [];
+    if(b.items.length && (!b.date_to || b.date_to < today)) return bad('bad_dates');
+    for(const w of b.items){
+      const a = st.apparatus.find(x => x.id === w.id); const f = a ? (Number(a.qty_num) || 0) - (res[a.id] || 0) : 0;
+      if(!a || a.borrowable !== 'Ya') return bad('item_not_borrowable');
+      if(w.qty < 1 || w.qty > f) return bad('not_enough');
+      items.push({ id: a.id, name: a.name, qty: w.qty }); text.push(a.name + ' x' + w.qty);
     }
-    if(!items.length) return bad('no_items');
-    const id = 'P-' + ('0000' + (st.requests.length + 1)).slice(-4);
-    st.requests.push({ id, created: today, status: 'Approved', name: b.name, phone: b.phone || '', email: '', affiliation: 'Ahli makmal / Lab member', reference: '', purpose: b.purpose || '',
-      date_from: today, date_to: b.date_to, items_json: JSON.stringify(items), items_text: text.join('; '), admin_note: '', source: 'member', decided_by: b.approved_by });
-    st.log.push({ time: today, who: b.name, action: 'member borrow', detail: id + ' approved by ' + b.approved_by }); save(); return ok({ id });
+    for(const u of b.uses){
+      const c = st.chemicals.find(x => x.id === u.id), bal = parseAmt(c.balance); let after = '';
+      if(bal){ const x = unitOf(u.unit); if(x.kind !== bal.u.kind) return bad('bad_unit', { name: c.name, balance: c.balance }); const rest = bal.n - u.amount * x.f / bal.u.f; if(rest < -1e-9) return bad('over_balance', { name: c.name, balance: c.balance }); after = Math.round(Math.max(rest, 0) * 1e4) / 1e4 + ' ' + bal.unit; }
+      plan.push({ c, u, after });
+    }
+    if(!items.length && !plan.length) return bad('no_items');
+    let id = '';
+    if(items.length){
+      id = 'P-' + ('0000' + (st.requests.length + 1)).slice(-4);
+      st.requests.push({ id, created: today, status: 'Approved', name: b.name, phone: b.phone || '', email: b.email, affiliation: 'Ahli makmal / Lab member', reference: '', purpose: b.purpose || '',
+        date_from: today, date_to: b.date_to, items_json: JSON.stringify(items), items_text: text.join('; '), admin_note: '', source: 'member', decided_by: b.approved_by });
+      st.log.push({ time: today, who: b.name, action: 'member borrow', detail: id + ' approved by ' + b.approved_by });
+    }
+    st.usage = st.usage || [];
+    plan.forEach(p => { const uid = 'U-' + ('0000' + (st.usage.length + 1)).slice(-4); useIds.push(uid);
+      st.usage.push({ id: uid, date: today, name: b.name, email: b.email, approved_by: b.approved_by, chem_id: p.c.id, chemical: p.c.name, amount: p.u.amount, unit: p.u.unit, balance_before: p.c.balance, balance_after: p.after, expired: p.u.expired_ok ? 'Ya' : '', purpose: b.purpose || '' });
+      if(p.after) p.c.balance = p.after; });
+    save(); return ok({ id, useIds });
   }
   if(role !== 'admin') return bad('admin_only');
   if(action === 'requests') return ok({ requests: st.requests.slice().reverse(), today });
@@ -1083,6 +1224,7 @@ function demoApi(action, b){
   }
   if(action === 'reports') return role === 'admin' ? ok({ reports: st.reports.slice().reverse() }) : bad('admin_only');
   if(action === 'reportDone'){ const x = st.reports.find(r => r.id === b.id); if(!x) return bad('not_found'); x.status = 'Handled'; if(b.note) x.admin_note = b.note; save(); return ok({}); }
+  if(action === 'usage') return ok({ usage: (st.usage || []).slice().reverse() });
   if(action === 'log') return ok({ log: st.log.slice().reverse() });
   return bad('unknown_action');
 }
@@ -1104,12 +1246,14 @@ function applyDeepLink(){
 const _load = load;
 load = async function(){
   await _load();
-  if(!S.deepDone){ S.deepDone = true; applyDeepLink(); chrome(); render(); if(S.focusLoc){ const b = document.querySelector('[data-loc]'); const all = document.querySelectorAll('[data-loc]'); all.forEach(x => { if(x.dataset.loc === S.focusLoc) x.scrollIntoView({ block: 'center' }); }); } }
+  if(!S.deepDone && S.data){ S.deepDone = true; applyDeepLink(); chrome(); render(); if(S.focusLoc){ const b = document.querySelector('[data-loc]'); const all = document.querySelectorAll('[data-loc]'); all.forEach(x => { if(x.dataset.loc === S.focusLoc) x.scrollIntoView({ block: 'center' }); }); } }
 };
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && S.loadedAt && Date.now() - S.loadedAt > 60000 && !$('#modalRoot').innerHTML) load();
 });
+try{ const p0 = new URLSearchParams(location.search); if(!S.sec && (p0.get('loc') || p0.get('item'))){ S.sec = 'visitor'; SS.set('lab_sec', 'visitor'); } }catch(e){}   // QR scan: no main menu in between
 chrome();
+render();          // the main menu shows at once; the data arrives after
 load();
 </script>
 </body>
